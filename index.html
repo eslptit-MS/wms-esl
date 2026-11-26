@@ -289,6 +289,13 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
   .stock-table col.col-note    { width: 39% !important; }
   @page { size: A4 landscape; margin: 8mm; }
 }
+.mv-btn{margin-top:6px;padding:6px 12px;border-radius:8px;border:1.5px solid var(--accent);background:#fff;color:var(--accent);font-weight:700;font-size:13px;font-family:var(--font);cursor:pointer}
+.lot-chip{display:inline-flex;flex-direction:column;align-items:flex-start;gap:2px;margin:0 6px 6px 0;padding:8px 12px;border-radius:10px;border:1.5px solid var(--accent);background:#eff6ff;color:var(--text);font-family:var(--font);font-size:14px;cursor:pointer;text-align:left}
+.lot-chip span{font-size:12px;color:var(--text3)}
+.lot-chip:active{background:#dbeafe}
+#outChips{margin:2px 0 12px}
+#outChips .hint{font-size:13px;color:var(--text3)}
+.ed-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:6px}
 </style>
 </head>
 <body>
@@ -297,7 +304,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
   <!-- HEADER -->
   <div class="header">
     <div class="header-left">
-      <div class="header-title">📦 WMS คลังสินค้า</div>
+      <div class="header-title" onclick="titleTap()">📦 WMS คลังสินค้า</div>
       <div class="header-sub" id="ts">--</div>
     </div>
     <div class="wh-toggle">
@@ -309,6 +316,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 
   <!-- แถบสถานะการโหลดสต๊อก -->
   <div id="stockBanner" class="stock-banner" style="display:none"></div>
+  <div id="outboxBar" class="stock-banner warn" style="display:none"></div>
 
   <!-- BODY -->
   <div class="body" id="bodyScroll">
@@ -393,6 +401,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
           <button type="button" onclick="addLotRow()" style="font-size:12px;padding:5px 12px;border-radius:6px;border:1.5px dashed var(--accent);background:transparent;color:var(--accent);font-weight:700;cursor:pointer;font-family:var(--font)">+ เพิ่ม Lot</button>
         </div>
         <div id="lotRowsWrap"></div>
+        <div id="outChips" style="display:none"></div>
 
         <!-- hidden fields ยังคงไว้สำหรับ backward compat -->
         <input type="hidden" id="txLot" value="">
@@ -402,7 +411,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
         <div class="grid2">
           <div class="fg">
             <label>Zone <span class="req">*</span></label>
-            <select id="txZone"></select>
+            <select id="txZone" onchange="onZoneChange()"></select>
           </div>
           <div class="fg">
             <label>คลัง <span class="req">*</span></label>
@@ -565,6 +574,9 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
     <button class="nav-btn" onclick="showPage('stock',this)">
       <span class="nav-icon">📋</span>Stock
     </button>
+    <button class="nav-btn" onclick="showHistWithPin(this)">
+      <span class="nav-icon">🕘</span>ประวัติ
+    </button>
     <button class="nav-btn" onclick="showPage('export',this)">
       <span class="nav-icon">📄</span>Export
     </button>
@@ -604,7 +616,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
       style="width:100%;padding:14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:20px;text-align:center;letter-spacing:6px;font-family:var(--mono);margin-bottom:8px">
     <div id="pinErr" style="color:#dc2626;font-size:13px;height:18px;margin-bottom:8px"></div>
     <div style="display:flex;gap:8px">
-      <button onclick="closePinOverlay()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer">ยกเลิก</button>
+      <button onclick="cancelPin()" style="flex:1;padding:12px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text2);font-size:15px;font-weight:600;font-family:var(--font);cursor:pointer">ยกเลิก</button>
       <button onclick="checkPin()" style="flex:1;padding:12px;border-radius:10px;border:none;background:var(--accent);color:#fff;font-size:15px;font-weight:700;font-family:var(--font);cursor:pointer">เข้าสู่ระบบ</button>
     </div>
   </div>
@@ -671,6 +683,71 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
     </div>
   </div>
 </div>
+<!-- MOVE SHEET -->
+<div class="sheet-overlay" id="moveOverlay" style="z-index:110" onclick="closeMove()"></div>
+<div class="tank-tx-sheet" id="moveSheet" style="z-index:111">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-zone-name" style="font-size:22px">↔ ย้ายสินค้า</div>
+    <div class="sheet-meta" id="moveSrcInfo"></div>
+  </div>
+  <div class="sheet-body">
+    <div class="grid2">
+      <div class="fg"><label>ไปคลัง <span class="req">*</span></label>
+        <select id="mvWH" onchange="mvFillZones()"><option value="78">คลัง 7-8</option><option value="910">คลัง 9-10</option><option value="6">คลัง 6</option></select></div>
+      <div class="fg"><label>ไปโซน <span class="req">*</span></label><select id="mvZone"></select></div>
+    </div>
+    <div class="fg"><label>จำนวนที่ย้าย <span class="req">*</span> <span id="mvMax" style="color:var(--text3);font-weight:500"></span></label>
+      <input type="number" id="mvQty" min="1" inputmode="numeric"></div>
+    <div class="fg"><label>ผู้ควบคุม <span class="req">*</span></label><input id="mvUser" placeholder="ชื่อ-นามสกุล / รหัสพนักงาน"></div>
+    <div class="fg"><label>หมายเหตุ</label><input id="mvNote" placeholder="optional"></div>
+    <div class="btn-row"><button class="btn btn-in" onclick="confirmMove()">ย้าย</button>
+      <button class="btn" style="background:var(--bg3);color:var(--text2)" onclick="closeMove()">ยกเลิก</button></div>
+  </div>
+</div>
+<!-- EDIT SHEET -->
+<div class="sheet-overlay" id="editOverlay" style="z-index:110" onclick="closeEdit()"></div>
+<div class="tank-tx-sheet" id="editSheet" style="z-index:111;max-height:90dvh">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head">
+    <div class="sheet-zone-name" style="font-size:20px" id="edTitle">แก้ไขรายการ</div>
+    <div class="sheet-meta">การแก้ไขจะเปลี่ยนยอดคงเหลือย้อนหลังตามรายการนี้ และบันทึกประวัติไว้ในชีต Edit_Log</div>
+  </div>
+  <div class="sheet-body">
+    <input type="hidden" id="edId">
+    <div class="grid2">
+      <div class="fg"><label>วันที่</label><input type="date" id="edDate"></div>
+      <div class="fg"><label>เวลา</label><input type="time" id="edTime"></div>
+    </div>
+    <div class="fg"><label>ผู้ส่ง / ผู้รับ</label><input id="edSender"></div>
+    <div class="grid2">
+      <div class="fg"><label>รหัสสินค้า</label><input id="edSku" autocapitalize="characters"></div>
+      <div class="fg"><label>Lot</label><input id="edLot" autocapitalize="characters"></div>
+    </div>
+    <div class="grid2">
+      <div class="fg"><label>จำนวน</label><input type="number" id="edQty" min="1" inputmode="numeric"></div>
+      <div class="fg"><label>หน่วย</label><select id="edUnit"><option value="ถุง">ถุง</option><option value="พาเลท">พาเลท</option><option value="kg">kg</option><option value="bag">bag</option><option value="pcs">pcs</option></select></div>
+    </div>
+    <div class="grid2">
+      <div class="fg"><label>คลัง</label><select id="edWH" onchange="edFillZones()"><option value="78">คลัง 7-8</option><option value="910">คลัง 9-10</option><option value="6">คลัง 6</option></select></div>
+      <div class="fg"><label>Zone</label><select id="edZone"></select></div>
+    </div>
+    <div class="grid2">
+      <div class="fg"><label>เตา</label><select id="edFurnace"><option value="">-</option><option value="F#1">F#1</option><option value="F#2">F#2</option><option value="F#3">F#3</option><option value="F#4">F#4</option></select></div>
+      <div class="fg"><label>หมายเหตุ</label><input id="edNote"></div>
+    </div>
+    <div class="fg"><label>ผู้แก้ไข <span class="req">*</span></label><input id="edEditor" placeholder="ชื่อ-นามสกุล / รหัสพนักงาน"></div>
+    <div class="ed-actions">
+      <button class="btn btn-in" onclick="saveEdit()">บันทึกการแก้ไข</button>
+      <button class="btn" style="background:var(--bg3);color:var(--text2)" onclick="closeEdit()">ปิด</button>
+    </div>
+    <div class="fg" style="margin-top:16px;padding-top:12px;border-top:1px dashed var(--border2)">
+      <label>ยกเลิกรายการนี้ (คีย์ผิด/ซ้ำ) — ระบุเหตุผล</label>
+      <input id="edReason" placeholder="เช่น คีย์ซ้ำ / คีย์ผิดโซน">
+      <button class="btn" style="margin-top:8px;background:#fff;color:var(--red);border:1.5px solid var(--red);padding:12px;font-size:15px" onclick="cancelEdit()">ยกเลิกรายการ</button>
+    </div>
+  </div>
+</div>
 <div class="toast" id="toast">
   <div class="toast-icon" id="toastIcon"></div>
   <div class="toast-msg" id="toastMsg"></div>
@@ -721,30 +798,192 @@ function whName(wh){return wh==='78'?'คลัง 7-8':wh==='910'?'คลัง
 function whIdByName(name){if(name==='คลัง 9-10')return'910';if(name==='คลัง 6')return'6';return'78';}
 function allSkus(){const s=new Set();WH_LIST.forEach(wh=>zidOf(wh).forEach(z=>STOCK[wh][z].forEach(r=>s.add(r.sku))));return[...s];}
 
-// ── Transaction — บันทึกลง Google Sheet (รองรับ Multi-lot) ──
-// ── กันบันทึกซ้ำ: จำชุดที่ "ยังไม่ยืนยันสำเร็จครบ" ไว้ในเครื่อง ──
-// ถ้ารอบก่อนหมดเวลา/ไม่ทราบผล แล้วกดบันทึกข้อมูลเดิมซ้ำ จะใช้คีย์เดิม เซิร์ฟเวอร์จึงไม่เขียนซ้ำ
-const PENDING_TX_KEY='wms_pending_tx_v1';
-let pendingMem={};            // สำรองในหน่วยความจำ เผื่อ localStorage ใช้ไม่ได้
-let saveProblemShown=false;
-function readPendingMap(){try{return JSON.parse(localStorage.getItem(PENDING_TX_KEY)||'{}')||{};}catch(e){return {};}}
-function writePendingMap(m){try{localStorage.setItem(PENDING_TX_KEY,JSON.stringify(m));}catch(e){}}
-function getPendingTx(sig){
-  const p=readPendingMap()[sig]||pendingMem[sig];
-  return (p&&Date.now()-(p.t||0)<86400000)?p:null;
-}
-function savePendingTx(sig,p){
-  pendingMem[sig]=p;
-  const m=readPendingMap();m[sig]=p;
-  Object.keys(m).forEach(function(k){if(Date.now()-(m[k].t||0)>=86400000)delete m[k];});
-  writePendingMap(m);
-}
-function clearPendingTx(sig){delete pendingMem[sig];const m=readPendingMap();delete m[sig];writePendingMap(m);}
+// ══════════════════════════════════════════════════════════════════════════
+// v34 — บันทึกแบบ "คิวส่งเบื้องหลัง" (outbox)
+//  กดบันทึก → ยอดในจอเปลี่ยนทันที + รายการเข้าคิวที่เก็บไว้ในเครื่อง → ระบบส่งขึ้นชีตให้เอง
+//  ถ้าส่งไม่ผ่าน/หมดเวลา จะลองใหม่เองด้วย txId เดิม เซิร์ฟเวอร์ไม่เขียนซ้ำ น้องไม่ต้องรอและไม่ต้องคีย์ใหม่
+// ══════════════════════════════════════════════════════════════════════════
+const WORKER_URL='https://wms-proxy.esl-ptit.workers.dev';
+const OUTBOX_KEY='wms_outbox_v1', RECENT_KEY='wms_recent_v1', TIMING_KEY='wms_timing_v1', USER_KEY='wms_last_user';
+const CL_SKUS=['CL-2.5','CL-3.2','CL-3.2C'];
+const RETRY_SECS=[3,8,15,30,60,120,300];
+let outbox=[], outboxSending=false, outboxTimer=null;
+let PRODUCT_OPTS_HTML='';
+let OUT_CHIPS=[];
+let RECENT=[], RECENT_OK=false;
+
+function lsGet(k,def){try{const v=JSON.parse(localStorage.getItem(k));return v==null?def:v;}catch(e){return def;}}
+function lsSet(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
 function newBatchId(){
   return (window.crypto&&crypto.randomUUID)?crypto.randomUUID().replace(/-/g,'').slice(0,12)
     :(Date.now().toString(36)+Math.random().toString(36).slice(2,8));
 }
+function fetchWithTimeout(url,opts,ms){
+  const controller=new AbortController();
+  const tid=setTimeout(function(){controller.abort();},ms);
+  return fetch(url,Object.assign({},opts,{signal:controller.signal})).finally(function(){clearTimeout(tid);});
+}
+function esc(s){return String(s==null?'':s).replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];});}
+function nowHM(){const n=new Date();return String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');}
 
+function loadOutbox(){
+  const a=lsGet(OUTBOX_KEY,[]);
+  outbox=Array.isArray(a)?a:[];
+  outbox.forEach(function(o){o.sending=false;});
+}
+function persistOutbox(){
+  lsSet(OUTBOX_KEY,outbox.map(function(o){return {tx:o.tx,label:o.label,tries:o.tries||0,next:o.next||0,err:o.err||'',t:o.t||0};}));
+}
+
+// ── จำรายการที่เพิ่งบันทึก เพื่อเตือนถ้าคีย์ซ้ำภายใน 15 นาที ──
+function txKey(tx){return [tx.type,tx.wh,tx.zone,tx.sku,tx.lot||'',tx.qty,tx.furnace||''].join('|');}
+function recordRecent(tx){
+  const now=Date.now();
+  const a=lsGet(RECENT_KEY,[]).filter(function(x){return now-x.t<900000;});
+  a.push({k:txKey(tx),t:now});
+  lsSet(RECENT_KEY,a.slice(-80));
+}
+function recentDupMins(tx){
+  const now=Date.now(), k=txKey(tx);
+  const hit=lsGet(RECENT_KEY,[]).filter(function(x){return x.k===k&&now-x.t<900000;}).pop();
+  return hit?Math.max(0,Math.round((now-hit.t)/60000)):-1;
+}
+
+// ── บันทึกเวลาที่ใช้จริง (ดูได้โดยแตะหัวข้อ "WMS คลังสินค้า" 5 ครั้งติด) ──
+function recordTiming(clientMs,res){
+  let t=null;
+  try{const g=JSON.parse((res&&res.response)||'null');t=(g&&g.t)||null;}catch(e){}
+  const a=lsGet(TIMING_KEY,[]);
+  a.push({c:clientMs,t:t,at:Date.now()});
+  lsSet(TIMING_KEY,a.slice(-30));
+}
+function showDiag(){
+  const a=lsGet(TIMING_KEY,[]);
+  if(!a.length){alert('ยังไม่มีข้อมูลเวลา (ยังไม่เคยส่งรายการในเครื่องนี้)');return;}
+  const avg=function(xs){return xs.length?Math.round(xs.reduce(function(s,x){return s+x;},0)/xs.length):0;};
+  const cs=a.map(function(x){return x.c;});
+  const ts=a.filter(function(x){return x.t;});
+  let m='ส่งล่าสุด '+a.length+' รายการ\nเฉลี่ย '+avg(cs)+' ms · ช้าสุด '+Math.max.apply(null,cs)+' ms';
+  if(ts.length){
+    m+='\n\nฝั่ง Apps Script (เฉลี่ย ms):\n  รอคิวล็อก '+avg(ts.map(function(x){return x.t.lock;}))
+      +'\n  ตรวจซ้ำ '+avg(ts.map(function(x){return x.t.scan;}))
+      +'\n  เขียนแถว '+avg(ts.map(function(x){return x.t.write;}))
+      +'\n  flush '+avg(ts.map(function(x){return x.t.flush;}))
+      +'\n  รวม '+avg(ts.map(function(x){return x.t.total;}));
+  }
+  alert(m);
+}
+let titleTaps=0,titleTapT=0;
+function titleTap(){
+  const n=Date.now();
+  if(n-titleTapT>2500)titleTaps=0;
+  titleTapT=n;titleTaps++;
+  if(titleTaps>=5){titleTaps=0;showDiag();}
+}
+
+// ── ปรับยอดในจอทันที (ให้ตรงกับที่เซิร์ฟเวอร์จะคำนวณ) ──
+function byDateAsc(a,b){return (a.date||'')<(b.date||'')?-1:((a.date||'')>(b.date||'')?1:0);}
+function applyTxLocal(tx){
+  if(!STOCK[tx.wh]||!STOCK[tx.wh][tx.zone])return;
+  const rows=STOCK[tx.wh][tx.zone];
+  const lot=tx.lot||'', fur=tx.furnace||'', qty=Number(tx.qty)||0;
+  if(tx.type==='in'){
+    const ex=rows.find(function(r){return r.sku===tx.sku&&(r.lot||'')===lot&&(r.furnace||'')===fur&&(r.date||'')===tx.date;});
+    if(ex)ex.qty+=qty;
+    else rows.push({sku:tx.sku,name:'',qty:qty,lot:lot,unit:tx.unit||'ถุง',date:tx.date||todayStr(),furnace:fur,note:tx.note||''});
+  }else{
+    let rem=qty;
+    const cand=rows.filter(function(r){return r.sku===tx.sku&&(lot===''||(r.lot||'')===lot);});
+    const lists=[];
+    if(lot!==''&&fur!=='')lists.push(cand.filter(function(r){return (r.furnace||'')===fur;}));
+    lists.push(cand);
+    lists.forEach(function(list){
+      list.slice().sort(byDateAsc).forEach(function(r){
+        if(rem<=0)return;
+        const tk=Math.min(r.qty,rem);r.qty-=tk;rem-=tk;
+      });
+    });
+    STOCK[tx.wh][tx.zone]=rows.filter(function(r){return r.qty>0;});
+  }
+}
+function applyPendingToStock(){outbox.forEach(function(o){applyTxLocal(o.tx);});}
+function repaintStock(){fillSelects();renderMap();renderStats();renderStock();}
+
+// ── เข้าคิว + ส่ง ──
+function enqueueTxs(list){
+  list.forEach(function(it){
+    outbox.push({tx:it.tx,label:it.label,tries:0,next:0,err:'',t:Date.now()});
+    recordRecent(it.tx);
+    applyTxLocal(it.tx);
+  });
+  persistOutbox();
+  renderOutbox();
+  repaintStock();
+  pumpOutbox();
+}
+function renderOutbox(){
+  const bar=document.getElementById('outboxBar');
+  if(!bar)return;
+  if(!outbox.length){bar.style.display='none';bar.innerHTML='';return;}
+  const failing=outbox.filter(function(o){return (o.tries||0)>=1;}).length;
+  bar.className='stock-banner '+(failing?'err':'warn');
+  bar.innerHTML=(failing
+      ?'⚠️ ส่งขึ้นชีตไม่ผ่าน '+failing+' รายการ ระบบลองใหม่ให้เองอัตโนมัติ (ยอดในจอถูกต้องแล้ว ไม่ต้องคีย์ซ้ำ · อย่าล้างข้อมูลเบราว์เซอร์)'
+      :'⏳ กำลังส่งขึ้นชีต เหลือ '+outbox.length+' รายการ')
+    +'<button onclick="outboxNow()">ส่งเดี๋ยวนี้</button>';
+  bar.style.display='flex';
+}
+function outboxNow(){outbox.forEach(function(o){o.next=0;});persistOutbox();pumpOutbox();}
+function pumpOutbox(){
+  if(outboxSending)return;
+  const now=Date.now();
+  const item=outbox.find(function(o){return (o.next||0)<=now;});
+  clearTimeout(outboxTimer);
+  if(!item){
+    if(outbox.length){
+      const wake=Math.min.apply(null,outbox.map(function(o){return o.next||0;}));
+      outboxTimer=setTimeout(pumpOutbox,Math.max(500,wake-now));
+    }
+    renderOutbox();
+    return;
+  }
+  outboxSending=true;item.sending=true;
+  const t0=Date.now();
+  fetchWithTimeout(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(item.tx)},45000)
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(!res||res.success!==true)throw new Error((res&&res.error)||'เซิร์ฟเวอร์ไม่ยืนยันการบันทึก');
+      outbox=outbox.filter(function(o){return o!==item;});
+      persistOutbox();
+      recordTiming(Date.now()-t0,res);
+      if(!outbox.length)showToast('✅ ส่งขึ้นชีตครบแล้ว',true);
+    })
+    .catch(function(err){
+      item.tries=(item.tries||0)+1;
+      item.err=(err&&err.name==='AbortError')?'หมดเวลา':((err&&err.message)||'ไม่ทราบสาเหตุ');
+      item.next=Date.now()+1000*RETRY_SECS[Math.min(item.tries-1,RETRY_SECS.length-1)];
+      persistOutbox();
+      console.error('ส่งไม่ผ่าน (ครั้งที่ '+item.tries+'):',item.err);
+    })
+    .finally(function(){
+      outboxSending=false;item.sending=false;
+      renderOutbox();
+      if(document.getElementById('page-history').classList.contains('active'))renderHist();
+      setTimeout(pumpOutbox,300);
+    });
+}
+function discardOutboxItem(i){
+  const o=outbox[i];if(!o)return;
+  if(!confirm('ลบรายการนี้ออกจากคิว? (จะไม่ถูกส่งขึ้นชีต)\n'+o.label))return;
+  outbox.splice(i,1);persistOutbox();renderOutbox();renderHist();
+  loadStockFromSheet();   // ดึงยอดจริงจากเซิร์ฟเวอร์มาแทนยอดที่ปรับไว้ในจอ
+}
+window.addEventListener('beforeunload',function(e){if(outbox.length){e.preventDefault();e.returnValue='';}});
+window.addEventListener('online',outboxNow);
+
+// ══════════════════════════════════════════════════════════════════════════
+// ฟอร์มรับ/เบิก
+// ══════════════════════════════════════════════════════════════════════════
 function doTx(){
   const type=curTxTab;
   // เบิกออกต้องตรวจยอดจากข้อมูลคลัง ห้ามใช้ข้อมูลที่จำไว้ซึ่งอาจเก่า ต้องรอข้อมูลสดจากเซิร์ฟเวอร์ก่อน
@@ -754,19 +993,15 @@ function doTx(){
   }
   const whid=document.getElementById('txWH').value;
   const zid=document.getElementById('txZone').value;
-  const skuRaw=(document.getElementById('txSku').value||'').trim();
-  const sku=skuRaw.toUpperCase();
+  const sku=(document.getElementById('txSku').value||'').trim().toUpperCase();
   const unit=document.getElementById('txUnit').value;
   const date=document.getElementById('txDate').value;
   const time=document.getElementById('txTime').value;
   const sender=(document.getElementById('txSender').value||'').trim();
   const user=(document.getElementById('txUser').value||'').trim();
   const whn=whName(whid);
-
-  // ดึง lot rows ทั้งหมด
   const lotRows=getLotRows().filter(function(r){return r.qty>0;});
 
-  // validate header fields
   const errs=[];
   if(!date) errs.push('กรุณาระบุวันที่');
   if(!time) errs.push('กรุณาระบุเวลา');
@@ -777,148 +1012,70 @@ function doTx(){
   if(!user) errs.push('กรุณาระบุผู้ควบคุม');
   if(errs.length){showToast(errs[0],false);return;}
 
-  // ลายเซ็นของรายการชุดนี้ (ไม่รวมเวลา) ใช้จับคู่กับรอบก่อนที่ยังไม่ยืนยัน
-  const sig=[type,whid,zid,sku,date,sender,user].concat(lotRows.map(function(r){return [r.lot,r.qty,r.note||'',r.furnace||''].join('~');})).join('|');
-  const existingPend=getPendingTx(sig);
-  const pendDone=existingPend?existingPend.done:[];   // ลำดับรายการที่รอบก่อนบันทึกสำเร็จแล้ว (หักยอดในจอไปแล้ว)
-
-  // validate stock สำหรับ เบิกออก
+  // ตรวจยอดสำหรับเบิกออก (ยอดในจอรวมรายการที่ยังรอส่งไว้แล้ว)
   if(type==='out'){
-    const rows=STOCK[whid][zid];
+    const rows=(STOCK[whid][zid]||[]).filter(function(r){return r.sku===sku;});
+    if(!rows.length){showToast('ไม่พบ '+sku+' ใน Zone '+zid,false);return;}
+    const taken={};
     for(let li=0;li<lotRows.length;li++){
-      const lr=lotRows[li];
-      if(pendDone.indexOf(li)>=0)continue;   // รายการที่สำเร็จไปแล้ว ไม่ตรวจยอดซ้ำ
-      const lot=lr.lot;
-      const qty=lr.qty;
-      const matchRows=rows.filter(function(r){return r.sku===sku&&(r.lot||'')===(lot||'');});
-      const skuTotal=matchRows.reduce(function(s,r){return s+r.qty;},0);
-      const availLots=[...new Set(rows.filter(function(r){return r.sku===sku;}).map(function(r){return r.lot||'';}))];
-      if(!rows.filter(function(r){return r.sku===sku;}).length){
-        showToast('ไม่พบ '+sku+' ใน Zone '+zid,false);return;
-      }
-      if(!skuTotal){
-        const lotList=availLots.filter(function(l){return l;}).map(function(l){return '"'+l+'"';}).join(', ');
-        if(lotList) showToast(sku+' มี Lot: '+lotList+' กรุณาระบุ Lot ให้ตรง',false);
-        else showToast('ไม่พบ '+sku+' Lot "'+lot+'" ใน Zone '+zid,false);
+      const lr=lotRows[li], lot=lr.lot||'', qty=lr.qty;
+      let m=rows.filter(function(r){return (r.lot||'')===lot&&(!lr.furnace||(r.furnace||'')===lr.furnace);});
+      if(!m.length)m=rows.filter(function(r){return (r.lot||'')===lot;});
+      const tot=m.reduce(function(s,r){return s+r.qty;},0);
+      if(!tot){
+        const lotList=[...new Set(rows.map(function(r){return r.lot||'';}))].filter(function(l){return l;}).map(function(l){return '"'+l+'"';}).join(', ');
+        showToast(lotList?(sku+' มี Lot: '+lotList+' กรุณาแตะ Lot ที่ต้องการจากรายการใต้ช่องกรอก'):('ไม่พบ '+sku+' Lot "'+lot+'" ใน Zone '+zid),false);
         return;
       }
-      if(qty>skuTotal){showToast(sku+' Lot "'+lot+'" มีเพียง '+skuTotal.toLocaleString()+' '+unit,false);return;}
+      const tk=lot+'|'+(lr.furnace||'');
+      const avail=tot-(taken[tk]||0);
+      if(qty>avail){showToast(sku+' Lot "'+lot+'" มีเพียง '+avail.toLocaleString()+' '+unit,false);return;}
+      taken[tk]=(taken[tk]||0)+qty;
     }
   }
-
-  const btn=document.getElementById('txSubmitBtn');
-  const btnLabel=btn.textContent;
-  btn.disabled=true;
-  btn.textContent='⏳ กำลังบันทึก...';
-
-  const WORKER_URL='https://wms-proxy.esl-ptit.workers.dev';
-  const totalRows=lotRows.length;
-
-  // รอบนี้ใช้คีย์เดิมถ้าเหมือนรอบก่อนที่ยังไม่ยืนยัน ไม่งั้นสร้างชุดคีย์ใหม่
-  const resumed=!!(existingPend&&existingPend.done.length);
-  const pend=existingPend||{id:newBatchId(),done:[],t:Date.now()};
-  savePendingTx(sig,pend);
-  if(existingPend)showToast('รายการนี้เหมือนรอบก่อนที่ยังไม่ยืนยัน ระบบส่งซ้ำแบบกันซ้ำให้ ถ้าบันทึกไปแล้วจะไม่เพิ่มซ้ำ',true);
-
-  // helper: fetch พร้อม timeout (45 วินาที — Apps Script ที่ช้าอาจใช้เวลานาน ตัดเร็วเกินไปทำให้ "ไม่ทราบผล" แล้วคนกดซ้ำ)
-  function fetchWithTimeout(url, opts, ms){
-    const controller=new AbortController();
-    const tid=setTimeout(function(){controller.abort();},ms);
-    return fetch(url,Object.assign({},opts,{signal:controller.signal}))
-      .finally(function(){clearTimeout(tid);});
+  // นโยบายใหม่: CL ต้องแยกเตา ถ้าลืมเลือกให้ถามก่อน
+  if(type==='in'&&CL_SKUS.indexOf(sku)>=0&&lotRows.some(function(r){return !r.furnace;})){
+    if(!confirm('ยังไม่ได้เลือกเตา (F#) ในบางรายการ\nนโยบายใหม่ต้องแยกเตา — ต้องการบันทึกโดยไม่ระบุเตาจริงหรือไม่?'))return;
   }
 
-  // บันทึกไม่สำเร็จ/ไม่ทราบผล: หยุดที่รายการนั้น ไม่อัปเดตจอเอง และแจ้งให้ชัด (ฟอร์มยังอยู่ กดบันทึกซ้ำได้)
-  function saveFailed(idx,err){
-    btn.disabled=false;
-    btn.textContent=btnLabel;
-    saveProblemShown=true;
-    const why=(err&&err.name==='AbortError')?'หมดเวลารอเซิร์ฟเวอร์':((err&&err.message)||'ไม่ทราบสาเหตุ');
-    setStockBanner('err','⚠️ บันทึกรายการที่ '+(idx+1)+'/'+totalRows+' ไม่สำเร็จหรือยังไม่ทราบผล ('+why+')<br>กด “บันทึก” อีกครั้งได้ ระบบกันบันทึกซ้ำให้ ห้ามคีย์เป็นรายการใหม่<button onclick="loadStockFromSheet()">ตรวจสอบข้อมูลล่าสุด</button>');
-    showToast('บันทึกไม่สำเร็จ/ไม่ทราบผล กดบันทึกซ้ำได้ ไม่ซ้ำแน่นอน',false);
-  }
-
-  // คีย์กันซ้ำของแต่ละรายการ ส่งทั้งให้ Worker (idemKey) และชีต (txId)
-  function mkTx(idx){
-    const lr=lotRows[idx];
-    const key='WMS-'+pend.id+'-'+idx;
-    return {key:WMS_KEY,type,wh:whid,zone:zid,sku,lot:lr.lot,qty:lr.qty,unit,date,time,sender,user,note:lr.note,furnace:lr.furnace||'',txId:key,idemKey:key};
-  }
-
-  function saveNext(idx){
-    if(idx>=totalRows){
-      clearPendingTx(sig);   // สำเร็จครบแล้ว ล้างคีย์ ครั้งต่อไปที่คีย์เหมือนเดิมถือเป็นรายการใหม่จริง
-      // อัปเดตจอครั้งเดียวตอนสำเร็จครบ (ถ้าล้มกลางทาง ฟอร์มต้องคงเดิมเพื่อกดบันทึกซ้ำได้)
-      for(let i=0;i<totalRows;i++){const l=lotRows[i];commitTx(type,whid,zid,sku,l.lot,l.qty,unit,mkTx(i),whn);}
-      if(resumed)loadStockFromSheet();   // รอบก่อนบันทึกไปบางส่วน ดึงข้อมูลจริงมาแทนกันนับซ้ำบนจอ
-      btn.disabled=false;
-      switchTxTab(type);
-      if(saveProblemShown){saveProblemShown=false;setStockBanner(null);}
-      showToast('✅ บันทึก '+totalRows+' รายการ เรียบร้อย',true);
-      return;
+  const batch=newBatchId();
+  const list=lotRows.map(function(lr,i){
+    const id='WMS-'+batch+'-'+i;
+    return {
+      tx:{key:WMS_KEY,type:type,wh:whid,zone:zid,sku:sku,lot:lr.lot,qty:lr.qty,unit:unit,date:date,time:time,sender:sender,user:user,note:lr.note,furnace:lr.furnace||'',txId:id,idemKey:id},
+      label:(type==='in'?'รับ ':'เบิก ')+sku+(lr.lot?' '+lr.lot:'')+' ×'+lr.qty+' · '+whn+' Zone '+zid
+    };
+  });
+  // เตือนถ้าหน้าตาเหมือนรายการที่เพิ่งบันทึกใน 15 นาทีที่ผ่านมา (กันคีย์ซ้ำเพราะคิดว่าไม่เข้า)
+  for(let i=0;i<list.length;i++){
+    const mins=recentDupMins(list[i].tx);
+    if(mins>=0){
+      if(!confirm('เพิ่งบันทึกรายการแบบเดียวกันนี้ไปเมื่อ '+(mins<1?'ไม่ถึง 1':mins)+' นาทีที่แล้ว\n'+list[i].label+'\n\nรายการที่บันทึกแล้วจะเข้าชีตเอง ไม่ต้องคีย์ซ้ำ\nต้องการบันทึกซ้ำจริงหรือไม่?'))return;
+      break;
     }
-    if(pend.done.indexOf(idx)>=0){saveNext(idx+1);return;}   // รอบก่อนสำเร็จแล้ว ไม่ส่งซ้ำ
-
-    // แสดงความคืบหน้า
-    btn.textContent='⏳ บันทึก '+(idx+1)+'/'+totalRows+'... (ห้ามปิดหน้า)';
-
-    const lr=lotRows[idx];
-    const txData=mkTx(idx);
-
-    fetchWithTimeout(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(txData)},45000)
-      .then(function(r){return r.json();})
-      .then(function(res){
-        if(!res||res.success!==true)throw new Error((res&&res.error)||'เซิร์ฟเวอร์ไม่ยืนยันการบันทึก');
-        pend.done.push(idx);savePendingTx(sig,pend);
-        // หน่วง 800ms ก่อน lot ถัดไป ป้องกัน Apps Script rate limit
-        setTimeout(function(){saveNext(idx+1);},800);
-      })
-      .catch(function(err){
-        console.error('Lot '+(idx+1)+' error:',err);
-        saveFailed(idx,err);
-      });
   }
-  saveNext(0);
-}
-
-// อัปเดต state หลัง save สำเร็จ
-function commitTx(type,whid,zid,sku,lot,qty,unit,txData,whn){
-  const rows=STOCK[whid][zid];
-  if(type==='in'){
-    const ex=rows.find(r=>r.sku===sku&&(r.lot||'')===(lot||''));
-    if(ex)ex.qty+=qty;
-    else rows.push({sku,name:'',qty,lot,unit,date:txData.date||todayStr(),furnace:txData.furnace||'',note:txData.note||''});
-    showToast(`✅ รับเข้า Zone ${zid} | ${sku} ${qty.toLocaleString()} ${unit} — บันทึกแล้ว`,true);
-  } else {
-    let rem=qty;
-    // ตัดเฉพาะ lot ที่ตรงกันเท่านั้น
-    for(const r of rows.filter(r=>r.sku===sku&&(r.lot||'')===(lot||''))){if(rem<=0)break;const tk=Math.min(r.qty,rem);r.qty-=tk;rem-=tk;}
-    STOCK[whid][zid]=rows.filter(r=>r.qty>0);
-    showToast(`✅ เบิกออก Zone ${zid} | ${sku}${lot?' Lot '+lot:''} ${qty.toLocaleString()} ${unit} — บันทึกแล้ว`,true);
-  }
-  LOGS.push({...txData,wh:whn,formRef:type==='in'?'ESL-F-PE-36/00':'ESL-F-PE-37/00',recorded:nowStr()});
-  fillSelects();renderMap();renderStats();renderStock();renderHist();
-  // ── ล้างฟอร์มหลังบันทึก ──
+  lsSet(USER_KEY,user);
+  enqueueTxs(list);
   clearTxForm();
+  showToast('✅ บันทึก '+list.length+' รายการ — กำลังส่งขึ้นชีตเบื้องหลัง',true);
 }
 
 function clearTxForm(){
   document.getElementById('txSender').value='';
-  // reset SKU select
   const sel=document.getElementById('txSkuSelect');
   if(sel) sel.value='';
   const skuInput=document.getElementById('txSku');
   if(skuInput){skuInput.value='';skuInput.style.display='none';}
   document.getElementById('txLot').value='';
   document.getElementById('txQty').value='1';
-  document.getElementById('txUser').value='';
+  document.getElementById('txUser').value=lsGet(USER_KEY,'');
   document.getElementById('txNote').value='';
-  // reset เวลาเป็นปัจจุบัน
-  const n=new Date();
-  document.getElementById('txTime').value=String(n.getHours()).padStart(2,'0')+':'+String(n.getMinutes()).padStart(2,'0');
+  document.getElementById('txTime').value=nowHM();
   initLotRows();
+  refreshSkuOptions();
 }
 
+// ── เลือกรหัสสินค้า ──
 function onSkuSelectChange(sel){
   const input=document.getElementById('txSku');
   if(sel.value==='__other__'){
@@ -932,26 +1089,325 @@ function onSkuSelectChange(sel){
     input.style.display='none';
     input.value='';
   }
+  onSkuChanged();
+}
+function onSkuChanged(){
+  updateFurnaceCells();
+  if(curTxTab==='out'){
+    const b=stockBuckets();
+    if(b.length){const u=document.getElementById('txUnit');if(u&&b[0].unit)u.value=b[0].unit;}
+    renderOutChips();
+    if(b.length===1)pickLot(0,false);
+  }else{renderOutChips();}
+}
+function onZoneChange(){refreshSkuOptions();}
+
+// เตา (F#) แสดงเฉพาะสินค้า CL
+function updateFurnaceCells(){
+  const v=(document.getElementById('txSku').value||'').trim().toUpperCase();
+  const show=CL_SKUS.indexOf(v)>=0;
+  document.querySelectorAll('#lotRowsWrap .furnace-cell').forEach(function(el){el.style.display=show?'block':'none';});
+}
+
+// ── โหมดเบิก: รายการสินค้า/Lot ที่มีอยู่ในโซนที่เลือก ──
+function stockBuckets(){
+  const wh=document.getElementById('txWH').value, zone=document.getElementById('txZone').value;
+  const sku=(document.getElementById('txSku').value||'').trim().toUpperCase();
+  const m={};
+  ((STOCK[wh]&&STOCK[wh][zone])||[]).forEach(function(r){
+    if(r.sku!==sku)return;
+    const k=(r.lot||'')+'|'+(r.furnace||'');
+    if(!m[k])m[k]={lot:r.lot||'',furnace:r.furnace||'',unit:r.unit||'ถุง',qty:0,date:r.date||''};
+    m[k].qty+=r.qty;
+    if((r.date||'')&&(r.date<m[k].date||!m[k].date))m[k].date=r.date;
+  });
+  return Object.keys(m).map(function(k){return m[k];}).sort(byDateAsc);
+}
+function refreshSkuOptions(){
+  const sel=document.getElementById('txSkuSelect');
+  if(!sel)return;
+  const input=document.getElementById('txSku');
+  const prev=(input.value||'').trim().toUpperCase();
+  if(curTxTab==='out'){
+    const wh=document.getElementById('txWH').value, zone=document.getElementById('txZone').value;
+    const m={}, units={};
+    ((STOCK[wh]&&STOCK[wh][zone])||[]).forEach(function(r){m[r.sku]=(m[r.sku]||0)+r.qty;units[r.sku]=r.unit||'ถุง';});
+    const keys=Object.keys(m).sort();
+    sel.innerHTML=(keys.length?'<option value="">-- เลือกสินค้าที่มีใน Zone '+esc(zone)+' --</option>':'<option value="">— Zone '+esc(zone)+' ไม่มีสินค้า —</option>')
+      +keys.map(function(k){return '<option value="'+esc(k)+'">'+esc(k)+' — คงเหลือ '+m[k].toLocaleString()+' '+esc(units[k])+'</option>';}).join('');
+    if(prev&&m[prev]!==undefined){sel.value=prev;}
+    else{sel.value='';input.value='';}
+    input.style.display='none';
+  }else if(PRODUCT_OPTS_HTML){
+    sel.innerHTML=PRODUCT_OPTS_HTML;
+    if(prev&&Array.prototype.some.call(sel.options,function(o){return o.value===prev;})){sel.value=prev;input.style.display='none';}
+    else if(prev){sel.value='__other__';input.style.display='';}
+    else{sel.value='';input.style.display='none';}
+  }
+  updateFurnaceCells();
+  renderOutChips();
+}
+function renderOutChips(){
+  const el=document.getElementById('outChips');
+  if(!el)return;
+  if(curTxTab!=='out'){el.style.display='none';el.innerHTML='';OUT_CHIPS=[];return;}
+  el.style.display='block';
+  const sku=(document.getElementById('txSku').value||'').trim();
+  if(!sku){OUT_CHIPS=[];el.innerHTML='<div class="hint">เลือกรหัสสินค้าที่มีใน Zone นี้ แล้วแตะ Lot ที่ต้องการเบิก ระบบจะเติม Lot และเตาให้</div>';return;}
+  OUT_CHIPS=stockBuckets();
+  if(!OUT_CHIPS.length){el.innerHTML='<div class="hint">ไม่มี '+esc(sku)+' ใน Zone นี้</div>';return;}
+  el.innerHTML='<div class="hint" style="margin-bottom:6px">แตะ Lot ที่ต้องการเบิก (เรียงตามวันที่รับ เก่า → ใหม่)</div>'
+    +OUT_CHIPS.map(function(b,i){
+      return '<button type="button" class="lot-chip" onclick="pickLot('+i+')">'
+        +'<b>'+esc(b.lot||'ไม่ระบุ Lot')+'</b>'+(b.furnace?' · 🔥'+esc(b.furnace):'')
+        +'<span>คงเหลือ '+b.qty.toLocaleString()+' '+esc(b.unit)+(b.date?' · รับ '+esc(b.date):'')+'</span></button>';
+    }).join('');
+}
+function pickLot(i,focus){
+  const b=OUT_CHIPS[i];if(!b)return;
+  const wrap=document.getElementById('lotRowsWrap');
+  let row=null;
+  wrap.querySelectorAll('.lot-row').forEach(function(d){if(!row&&!(d.querySelector('.lot-input').value||'').trim())row=d;});
+  if(!row){addLotRow();row=wrap.lastElementChild;}
+  row.querySelector('.lot-input').value=b.lot;
+  const fs=row.querySelector('.furnace-input');if(fs)fs.value=b.furnace||'';
+  if(focus!==false){const q=row.querySelector('.qty-input');q.focus();q.select();}
 }
 
 // ── โหลด Product Master จาก Sheet ──
 function loadProducts(){
-  fetch('https://wms-proxy.esl-ptit.workers.dev?action=getProducts',{headers:{'X-WMS-Key':WMS_KEY}})
+  fetch(WORKER_URL+'?action=getProducts',{headers:{'X-WMS-Key':WMS_KEY}})
     .then(function(r){return r.json();})
     .then(function(res){
       if(!res.success||!res.data) return;
       const sel=document.getElementById('txSkuSelect');
       if(!sel) return;
-      // เก็บ 2 option แรก (placeholder + พิมพ์เอง)
-      const base=sel.innerHTML;
       const opts=res.data.map(function(p){
         const label=p.name?p.code+' — '+p.name:p.code;
-        return '<option value="'+p.code+'">'+label+'</option>';
+        return '<option value="'+esc(p.code)+'">'+esc(label)+'</option>';
       }).join('');
-      sel.innerHTML='<option value="">-- เลือกรหัสสินค้า --</option>'+opts+'<option value="__other__">✏️ พิมพ์เอง...</option>';
+      PRODUCT_OPTS_HTML='<option value="">-- เลือกรหัสสินค้า --</option>'+opts+'<option value="__other__">✏️ พิมพ์เอง...</option>';
+      refreshSkuOptions();
     })
     .catch(function(){});
 }
+
+// ══════════════════════════════════════════════════════════════════════════
+// ย้ายโซน — กดโซนบนแผนผัง → กด "ย้าย" ที่รายการ → เลือกโซนปลายทาง + จำนวน (ย้ายไม่เต็มก็ได้)
+// บันทึกเป็น 2 รายการตามแบบเดิม: เบิกออกจากโซนต้นทาง + รับเข้าโซนปลายทาง (วันที่รับเดิมไว้เพื่อให้อายุสินค้าไม่เพี้ยน)
+// ══════════════════════════════════════════════════════════════════════════
+let MOVE_SRC=null;
+function openMove(wh,zone,idx){
+  requirePin(function(){
+    const r=(STOCK[wh]&&STOCK[wh][zone]||[])[idx];
+    if(!r){showToast('ไม่พบรายการ กรุณาเปิดโซนใหม่',false);return;}
+    MOVE_SRC={wh:wh,zone:zone,sku:r.sku,lot:r.lot||'',furnace:r.furnace||'',unit:r.unit||'ถุง',date:r.date||'',note:r.note||'',max:r.qty};
+    document.getElementById('moveSrcInfo').innerHTML=esc(whName(wh))+' · Zone '+esc(zone)+'<br><b>'+esc(r.sku)+'</b>'
+      +(r.lot?' · Lot '+esc(r.lot):'')+(r.furnace?' · 🔥'+esc(r.furnace):'')+' · คงเหลือ <b>'+r.qty.toLocaleString()+'</b> '+esc(r.unit||'ถุง');
+    document.getElementById('mvWH').value=wh;
+    mvFillZones();
+    document.getElementById('mvQty').value=r.qty;
+    document.getElementById('mvMax').textContent='(สูงสุด '+r.qty.toLocaleString()+')';
+    document.getElementById('mvUser').value=lsGet(USER_KEY,'');
+    document.getElementById('mvNote').value='';
+    document.getElementById('moveOverlay').classList.add('show');
+    document.getElementById('moveSheet').classList.add('show');
+  });
+}
+function mvFillZones(){
+  const wh=document.getElementById('mvWH').value;
+  const ids=zidOf(wh).concat(['NC']).filter(function(z){return !(MOVE_SRC&&wh===MOVE_SRC.wh&&z===MOVE_SRC.zone);});
+  document.getElementById('mvZone').innerHTML=ids.map(function(z){
+    return '<option value="'+z+'">Zone '+z+(z==='NC'?' (NC Hold)':' (ใช้ '+zUsed(wh,z)+'/'+zonesOf(wh)[z].cap+')')+'</option>';
+  }).join('');
+}
+function closeMove(){
+  document.getElementById('moveOverlay').classList.remove('show');
+  document.getElementById('moveSheet').classList.remove('show');
+}
+function confirmMove(){
+  const s=MOVE_SRC;if(!s)return;
+  const dwh=document.getElementById('mvWH').value;
+  const dz=document.getElementById('mvZone').value;
+  const qty=parseFloat(document.getElementById('mvQty').value)||0;
+  const user=(document.getElementById('mvUser').value||'').trim();
+  const extra=(document.getElementById('mvNote').value||'').trim();
+  if(!dz){showToast('กรุณาเลือกโซนปลายทาง',false);return;}
+  if(qty<=0){showToast('กรุณาระบุจำนวนที่ย้าย',false);return;}
+  if(qty>s.max){showToast('ย้ายได้ไม่เกิน '+s.max.toLocaleString()+' '+s.unit,false);return;}
+  if(!user){showToast('กรุณาระบุผู้ควบคุม',false);return;}
+  if(dz!=='NC'){
+    const cap=zonesOf(dwh)[dz].cap, used=zUsed(dwh,dz);
+    if(used+qty>cap&&!confirm('Zone '+dz+' จะเกินความจุ ('+(used+qty)+'/'+cap+' ถุง)\nต้องการย้ายต่อหรือไม่?'))return;
+  }
+  const today=todayStr(), time=nowHM();
+  const srcTxt=whName(s.wh)+' Zone '+s.zone, dstTxt=whName(dwh)+' Zone '+dz;
+  const batch=newBatchId();
+  const base={key:WMS_KEY,sku:s.sku,lot:s.lot,qty:qty,unit:s.unit,time:time,user:user,furnace:s.furnace};
+  const inId='WMS-'+batch+'-0', outId='WMS-'+batch+'-1';
+  const txIn=Object.assign({},base,{type:'in',wh:dwh,zone:dz,date:s.date||today,sender:'ย้ายจาก '+srcTxt,
+    note:'ย้ายมาจาก '+srcTxt+' (ย้ายเมื่อ '+today+')'+(extra?' | '+extra:'')+(s.note?' | หมายเหตุเดิม: '+s.note:''),txId:inId,idemKey:inId});
+  const txOut=Object.assign({},base,{type:'out',wh:s.wh,zone:s.zone,date:today,sender:'ย้ายไป '+dstTxt,
+    note:'ย้ายไป '+dstTxt+(extra?' | '+extra:''),txId:outId,idemKey:outId});
+  lsSet(USER_KEY,user);
+  closeMove();closeSheet();
+  enqueueTxs([
+    {tx:txIn,label:'ย้าย (รับเข้า) '+s.sku+(s.lot?' '+s.lot:'')+' ×'+qty+' → '+dstTxt},
+    {tx:txOut,label:'ย้าย (เบิกออก) '+s.sku+(s.lot?' '+s.lot:'')+' ×'+qty+' จาก '+srcTxt}
+  ]);
+  showToast('✅ ย้าย '+s.sku+' ×'+qty.toLocaleString()+' ไป '+dstTxt+' แล้ว — กำลังส่งขึ้นชีตเบื้องหลัง',true);
+}
+
+// ══════════════════════════════════════════════════════════════════════════
+// ประวัติ / แก้ไข / ยกเลิก — ดึงรายการล่าสุดจากชีต (ต้อง PIN)
+// ══════════════════════════════════════════════════════════════════════════
+function loadRecent(){
+  const el=document.getElementById('histList');
+  el.innerHTML='<div class="no-data">⏳ กำลังโหลดรายการล่าสุด...</div>';
+  fetchWithTimeout(WORKER_URL+'?action=getRecent&limit=150',{headers:{'X-WMS-Key':WMS_KEY}},30000)
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(!res||res.success!==true||!Array.isArray(res.data)){
+        RECENT=[];RECENT_OK=false;
+        renderHist('❌ เซิร์ฟเวอร์ยังไม่รองรับการดูประวัติ/แก้ไข (Worker ต้องเพิ่ม route getRecent) — ปุ่มแก้ไขปิดไว้ก่อน');
+        return;
+      }
+      RECENT=res.data;RECENT_OK=true;renderHist();
+    })
+    .catch(function(err){
+      RECENT=[];RECENT_OK=false;
+      renderHist('❌ โหลดไม่สำเร็จ ('+((err&&err.name==='AbortError')?'หมดเวลา':((err&&err.message)||'ไม่ทราบสาเหตุ'))+') กด "โหลดใหม่"');
+    });
+}
+function renderHist(msg){
+  const q=(document.getElementById('histSearch').value||'').toLowerCase();
+  const tf=document.getElementById('histType').value;
+  const el=document.getElementById('histList');
+  let html='<div style="display:flex;gap:8px;margin-bottom:10px"><button onclick="loadRecent()" style="flex:1;padding:10px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg2);font-weight:700;font-family:var(--font);font-size:14px;cursor:pointer">🔄 โหลดใหม่</button></div>';
+  if(msg)html+='<div class="no-data">'+esc(msg)+'</div>';
+  if(outbox.length){
+    html+='<div class="sec-title">รอส่งขึ้นชีต ('+outbox.length+')</div>'+outbox.map(function(o,i){
+      return '<div class="hist-card" style="border-color:#fcd34d;background:#fffbeb"><div style="font-size:14px;font-weight:700">'+esc(o.label)+'</div>'
+        +'<div style="font-size:12px;color:var(--text3);margin-top:4px">'+(o.sending?'กำลังส่ง...':(o.tries?'ส่งไม่ผ่าน '+o.tries+' ครั้ง ('+esc(o.err||'')+') — ลองใหม่เอง':'รอคิว'))+'</div>'
+        +'<button onclick="discardOutboxItem('+i+')" style="margin-top:8px;padding:6px 12px;border-radius:8px;border:1.5px solid #dc2626;background:#fff;color:#dc2626;font-weight:700;font-size:12px;cursor:pointer;font-family:var(--font)">ลบออกจากคิว</button></div>';
+    }).join('')+'<div class="sec-title">รายการล่าสุดในชีต</div>';
+  }
+  const rows=RECENT.filter(function(l){
+    if(tf&&l.type!==tf)return false;
+    if(q&&!((l.sku||'').toLowerCase().includes(q)||(l.zone||'').toLowerCase().includes(q)||(l.user||'').toLowerCase().includes(q)||(l.sender||'').toLowerCase().includes(q)||(l.lot||'').toLowerCase().includes(q)))return false;
+    return true;
+  }).slice().reverse();
+  if(!rows.length&&!msg){html+='<div class="empty"><div class="empty-icon">📄</div><div class="empty-text">ไม่พบรายการ</div></div>';}
+  html+=rows.map(function(l){
+    const cancelled=l.type==='cancel';
+    return '<div class="hist-card"'+(cancelled?' style="opacity:.55"':'')+'>'
+      +'<div class="hist-top"><div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">'
+      +(cancelled?'<span class="badge" style="background:#f1f5f9;color:#64748b;border:1.5px solid #cbd5e1">ยกเลิกแล้ว</span>'
+        :'<span class="badge '+(l.type==='in'?'in':'out')+'">'+(l.type==='in'?'รับเข้า':'เบิกออก')+'</span>')
+      +'<span class="tag">'+esc(l.sku)+'</span><span style="font-size:13px;font-weight:700;font-family:var(--mono)">'+esc(l.zone)+'</span></div>'
+      +'<span style="font-size:15px;font-weight:700;font-family:var(--mono)">'+(l.qty||0).toLocaleString()+' '+esc(l.unit||'ถุง')+'</span></div>'
+      +'<div class="hist-detail">'
+      +'<div class="hist-field"><div class="hist-field-label">วันที่ / เวลา</div><div class="hist-field-val">'+esc(l.date||'-')+' '+esc(l.time||'')+'</div></div>'
+      +'<div class="hist-field"><div class="hist-field-label">'+(l.type==='in'?'ผู้ส่ง':'ผู้รับ')+'</div><div class="hist-field-val">'+esc(l.sender||'-')+'</div></div>'
+      +(l.lot?'<div class="hist-field"><div class="hist-field-label">Lot</div><div class="hist-field-val" style="font-family:var(--mono)">'+esc(l.lot)+'</div></div>':'')
+      +(l.furnace?'<div class="hist-field"><div class="hist-field-label">เตา</div><div class="hist-field-val">🔥 '+esc(l.furnace)+'</div></div>':'')
+      +'<div class="hist-field"><div class="hist-field-label">คลัง</div><div class="hist-field-val">'+esc(l.whName||'')+'</div></div>'
+      +'<div class="hist-field"><div class="hist-field-label">ผู้ควบคุม</div><div class="hist-field-val">'+esc(l.user||'-')+'</div></div>'
+      +(l.note?'<div class="hist-field"><div class="hist-field-label">หมายเหตุ</div><div class="hist-field-val">'+esc(l.note)+'</div></div>':'')
+      +'</div>'
+      +(cancelled||!RECENT_OK?'':'<div style="text-align:right;margin-top:8px"><button class="mv-btn" onclick="openEdit(\''+esc(l.id)+'\')">✏️ แก้ไข</button></div>')
+      +'</div>';
+  }).join('');
+  el.innerHTML=html;
+}
+
+function openEdit(id){
+  const r=RECENT.find(function(x){return x.id===id;});
+  if(!r)return;
+  document.getElementById('edId').value=id;
+  document.getElementById('edTitle').textContent=(r.type==='in'?'รับเข้า':'เบิกออก')+' · แก้ไขรายการ';
+  document.getElementById('edDate').value=r.date||'';
+  document.getElementById('edTime').value=r.time||'';
+  document.getElementById('edSender').value=r.sender||'';
+  document.getElementById('edSku').value=r.sku||'';
+  document.getElementById('edLot').value=r.lot||'';
+  document.getElementById('edQty').value=r.qty||'';
+  document.getElementById('edUnit').value=r.unit||'ถุง';
+  document.getElementById('edWH').value=r.wh||'78';
+  edFillZones(r.zone);
+  document.getElementById('edFurnace').value=r.furnace||'';
+  document.getElementById('edNote').value=r.note||'';
+  document.getElementById('edEditor').value=lsGet(USER_KEY,'');
+  document.getElementById('edReason').value='';
+  document.getElementById('editOverlay').classList.add('show');
+  document.getElementById('editSheet').classList.add('show');
+}
+function edFillZones(sel){
+  const wh=document.getElementById('edWH').value;
+  document.getElementById('edZone').innerHTML=zidOf(wh).concat(['NC']).map(function(z){return '<option value="'+z+'">Zone '+z+'</option>';}).join('');
+  if(sel)document.getElementById('edZone').value=sel;
+}
+function closeEdit(){
+  document.getElementById('editOverlay').classList.remove('show');
+  document.getElementById('editSheet').classList.remove('show');
+}
+function edPost(payload,okMsg,done){
+  const btns=document.querySelectorAll('#editSheet button');
+  btns.forEach(function(b){b.disabled=true;});
+  fetchWithTimeout(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(payload)},45000)
+    .then(function(r){return r.json();})
+    .then(function(res){
+      if(!res||res.success!==true)throw new Error((res&&res.error)||'เซิร์ฟเวอร์ไม่ยืนยัน (Worker อาจยังไม่รองรับการแก้ไข)');
+      let g=null;try{g=JSON.parse(res.response||'null');}catch(e){}
+      if(g&&g.success===false)throw new Error(g.error||'ไม่สำเร็จ');
+      done();
+      showToast(okMsg,true);
+      closeEdit();
+      renderHist();
+      loadStockFromSheet();   // ยอดคงเหลือเปลี่ยนตามที่แก้ ดึงข้อมูลจริงมาแทน
+    })
+    .catch(function(err){showToast('ไม่สำเร็จ: '+((err&&err.name==='AbortError')?'หมดเวลา ตรวจในชีตก่อนทำซ้ำ':((err&&err.message)||'ไม่ทราบสาเหตุ')),false);})
+    .finally(function(){btns.forEach(function(b){b.disabled=false;});});
+}
+function saveEdit(){
+  const id=document.getElementById('edId').value;
+  const f={
+    date:document.getElementById('edDate').value, time:document.getElementById('edTime').value,
+    sender:(document.getElementById('edSender').value||'').trim(),
+    sku:(document.getElementById('edSku').value||'').trim().toUpperCase(),
+    lot:(document.getElementById('edLot').value||'').trim(),
+    qty:parseFloat(document.getElementById('edQty').value)||0,
+    unit:document.getElementById('edUnit').value,
+    wh:document.getElementById('edWH').value, zone:document.getElementById('edZone').value,
+    furnace:document.getElementById('edFurnace').value,
+    note:(document.getElementById('edNote').value||'').trim()
+  };
+  const editor=(document.getElementById('edEditor').value||'').trim();
+  if(!f.date){showToast('กรุณาระบุวันที่',false);return;}
+  if(!f.sku||!SKU_RE.test(f.sku)){showToast('รหัสสินค้าไม่ถูกต้อง',false);return;}
+  if(f.qty<=0){showToast('จำนวนต้องมากกว่า 0',false);return;}
+  if(!editor){showToast('กรุณาระบุผู้แก้ไข',false);return;}
+  lsSet(USER_KEY,editor);
+  const payload={action:'editWms',key:WMS_KEY,id:id,editor:editor,f:f};
+  edPost(payload,'✅ แก้ไขรายการเรียบร้อย',function(){
+    const r=RECENT.find(function(x){return x.id===id;});
+    if(r){Object.assign(r,f,{whName:whName(f.wh)});}
+  });
+}
+function cancelEdit(){
+  const id=document.getElementById('edId').value;
+  const editor=(document.getElementById('edEditor').value||'').trim();
+  const reason=(document.getElementById('edReason').value||'').trim();
+  if(!editor){showToast('กรุณาระบุผู้ยกเลิก',false);return;}
+  if(!reason){showToast('กรุณาระบุเหตุผลที่ยกเลิก (ช่องด้านล่าง)',false);return;}
+  if(!confirm('ยกเลิกรายการนี้?\nรายการจะไม่ถูกนับในสต๊อกและเอกสาร F-36/F-37 (ไม่ได้ลบ ยังเห็นในชีต)'))return;
+  lsSet(USER_KEY,editor);
+  edPost({action:'cancelWms',key:WMS_KEY,id:id,editor:editor,reason:reason},'✅ ยกเลิกรายการแล้ว',function(){
+    const r=RECENT.find(function(x){return x.id===id;});
+    if(r){r.type='cancel';}
+  });
+}
+
 // ── PIN Protection ──
 const TX_PIN='007700';
 let pinUnlocked=false;
@@ -967,12 +1423,14 @@ function showTxWithPin(btn){
   setTimeout(function(){document.getElementById('pinInput').focus();},100);
 }
 
+let pinAfter=null;
 function checkPin(){
   const val=document.getElementById('pinInput').value;
   if(val===TX_PIN){
     pinUnlocked=true;
+    const f=pinAfter;pinAfter=null;
     closePinOverlay();
-    showPage('tx',pinNavBtn);
+    if(f)f(); else showPage('tx',pinNavBtn);
   } else {
     document.getElementById('pinErr').textContent='❌ รหัสผ่านไม่ถูกต้อง';
     document.getElementById('pinInput').value='';
@@ -983,6 +1441,17 @@ function checkPin(){
 function closePinOverlay(){
   document.getElementById('pinOverlay').style.display='none';
 }
+function cancelPin(){pinAfter=null;closePinOverlay();}
+// ขอรหัสผ่านก่อนทำงานที่ต้องจำกัดสิทธิ์ (ย้ายโซน / ประวัติ-แก้ไข)
+function requirePin(cb){
+  if(pinUnlocked){cb();return;}
+  pinAfter=cb;pinNavBtn=null;
+  document.getElementById('pinOverlay').style.display='flex';
+  document.getElementById('pinInput').value='';
+  document.getElementById('pinErr').textContent='';
+  setTimeout(function(){document.getElementById('pinInput').focus();},100);
+}
+function showHistWithPin(btn){requirePin(function(){showPage('history',btn);});}
 
 let curTxTab='in';
 
@@ -999,6 +1468,7 @@ function switchTxTab(tab){
   document.getElementById('txSubmitBtn').textContent=isIn?'บันทึกรับเข้า':'บันทึกเบิกออก';
   document.getElementById('txSubmitBtn').className=`btn ${isIn?'btn-in':'btn-out'}`;
   document.getElementById('txSubmitBtn').style.cssText='width:100%;padding:16px;font-size:18px;font-weight:700';
+  refreshSkuOptions();
 }
 
 // ── Transaction ──
@@ -1149,6 +1619,7 @@ function openSheet(id){
           +'<div>'
           +'<div class="sku-qty">'+(r.qty||0).toLocaleString()+'</div>'
           +'<div class="sku-qty-label">'+(r.unit||'ถุง')+'</div>'
+          +'<button class="mv-btn" onclick="openMove(\''+curWH+'\',\''+id+'\','+rows.indexOf(r)+')">↔ ย้าย</button>'
           +'</div></div>';
       });
       // subtotal วันนั้น
@@ -1195,13 +1666,16 @@ function fillSelects(){
   // Zone ของฟอร์มธุรกรรม ต้องอิงตามคลังที่เลือกในฟอร์ม (txWH) เพราะแต่ละคลังมีผังโซนไม่เหมือนกัน
   const txWhSel=document.getElementById('txWH').value||curWH;
   const tz=document.getElementById('txZone');
+  const prevZ=tz.value;
   tz.innerHTML=zidOf(txWhSel).map(id=>`<option value="${id}">Zone ${id} (${zonesOf(txWhSel)[id].cap}ถุง)</option>`).join('')+'<option value="NC">NC Hold</option>';
+  if(prevZ&&Array.prototype.some.call(tz.options,function(o){return o.value===prevZ;}))tz.value=prevZ;   // v34: ไม่ให้โซนเด้งกลับตัวแรกทุกครั้งที่ข้อมูลรีเฟรช
   // Zone filter ของหน้า Stock ใช้ union โซนทั้งหมดจากทุกคลัง เพราะกรองข้ามคลังได้
   const sz=document.getElementById('stockZone');
   const allZoneIds=Array.from(new Set(WH_LIST.flatMap(zidOf)));
   sz.innerHTML='<option value="">ทุก Zone</option>'+allZoneIds.map(id=>`<option value="${id}">Zone ${id}</option>`).join('');
   const dt=document.getElementById('txDate');
   if(!dt.value)dt.value=todayStr();
+  refreshSkuOptions();
 }
 
 
@@ -1314,39 +1788,7 @@ function renderStock(){
 }
 
 // ── History ──
-function renderHist(){
-  const q=(document.getElementById('histSearch').value||'').toLowerCase();
-  const tf=document.getElementById('histType').value;
-  const rows=LOGS.filter(l=>{
-    if(tf&&l.type!==tf)return false;
-    if(q&&!((l.sku||'').toLowerCase().includes(q)||(l.zone||'').toLowerCase().includes(q)||(l.user||'').toLowerCase().includes(q)||(l.sender||'').toLowerCase().includes(q)))return false;
-    return true;
-  }).slice().reverse();
-  const el=document.getElementById('histList');
-  if(!rows.length){el.innerHTML=`<div class="empty"><div class="empty-icon">📄</div><div class="empty-text">ยังไม่มีประวัติรายการ</div></div>`;return;}
-  el.innerHTML=rows.map(l=>`<div class="hist-card">
-    <div class="hist-top">
-      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap">
-        <span class="badge ${l.type}">${l.type==='in'?'รับเข้า':'เบิกออก'}</span>
-        <span class="tag">${l.sku}</span>
-        <span style="font-size:13px;font-weight:700;font-family:var(--mono)">${l.zone}</span>
-      </div>
-      <span style="font-size:15px;font-weight:700;font-family:var(--mono)">${(l.qty||0).toLocaleString()} ${l.unit||'ถุง'}</span>
-    </div>
-    <div class="hist-detail">
-      <div class="hist-field"><div class="hist-field-label">วันที่ / เวลา</div><div class="hist-field-val">${l.date||'-'} ${l.time||''}</div></div>
-      <div class="hist-field"><div class="hist-field-label">${l.type==='in'?'ผู้ส่ง':'ผู้รับ'}</div><div class="hist-field-val">${l.sender||'-'}</div></div>
-      ${l.lot?`<div class="hist-field"><div class="hist-field-label">Lot</div><div class="hist-field-val" style="font-family:var(--mono)">${l.lot}</div></div>`:''}
-      <div class="hist-field"><div class="hist-field-label">คลัง</div><div class="hist-field-val">${l.wh}</div></div>
-      <div class="hist-field"><div class="hist-field-label">ผู้ควบคุม</div><div class="hist-field-val">${l.user||'-'}</div></div>
-      ${l.note?`<div class="hist-field"><div class="hist-field-label">หมายเหตุ</div><div class="hist-field-val">${l.note}</div></div>`:''}
-    </div>
-    <div style="display:flex;justify-content:space-between;margin-top:6px">
-      <span style="font-size:10px;color:var(--text3);font-family:var(--mono)">${l.recorded||''}</span>
-      <span style="font-size:10px;color:var(--text3)">${l.formRef||''}</span>
-    </div>
-  </div>`).join('');
-}
+// (renderHist ใหม่อยู่ในบล็อก v34 ด้านบน)
 
 // ── Nav ──
 function switchWH(id,btn){
@@ -1378,14 +1820,10 @@ function initLotRows(){
 function addLotRow(){
   const wrap=document.getElementById('lotRowsWrap');
   if(!wrap)return;
-  const idx=wrap.children.length;
   const div=document.createElement('div');
   div.className='lot-row';
   div.style.cssText='display:flex;gap:8px;align-items:center;margin-bottom:8px';
-  const CL_SKUS=['CL-2.5','CL-3.2','CL-3.2C'];
-  const skuVal=(document.getElementById('txSku').value||'').trim().toUpperCase();
-  const showFurnace=CL_SKUS.includes(skuVal);
-  const furnaceDisplay=showFurnace?'flex':'none';
+  // v34: ช่องเตามีครบทุกแถวเสมอ (ซ่อน/แสดงตามรหัสสินค้า) แก้ปัญหาแถวแรกไม่มีช่องเตา
   div.innerHTML=''+
     '<div style="flex:1.2">'+
       '<input class="lot-input" placeholder="Lot (ถ้ามี)" autocapitalize="characters"'+
@@ -1395,7 +1833,7 @@ function addLotRow(){
       '<input class="qty-input" type="number" min="1" value="1" inputmode="numeric" placeholder="จำนวน"'+
         ' style="width:100%;padding:10px 12px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-size:15px;font-family:var(--font);background:var(--bg2);color:var(--text);text-align:right">'+
     '</div>'+
-    '<div class="furnace-cell" style="flex:0.7;display:'+furnaceDisplay+'">'+
+    '<div class="furnace-cell" style="flex:0.7;display:none">'+
       '<select class="furnace-input"'+
         ' style="width:100%;padding:10px 8px;border:1.5px solid var(--border2);border-radius:var(--radius-sm);font-size:14px;font-family:var(--font);background:var(--bg2);color:var(--text)">'+
         '<option value="">-</option>'+
@@ -1411,6 +1849,7 @@ function addLotRow(){
     '</div>'+
     '<button type="button" onclick="removeLotRow(this)" style="flex-shrink:0;width:32px;height:32px;border-radius:50%;border:none;background:#fee2e2;color:#dc2626;font-size:18px;font-weight:700;cursor:pointer;display:flex;align-items:center;justify-content:center;line-height:1">×</button>';
   wrap.appendChild(div);
+  updateFurnaceCells();
 }
 
 function removeLotRow(btn){
@@ -1668,7 +2107,7 @@ function showPage(name,btn){
   document.getElementById('bodyScroll').scrollTop=0;
   if(name==='stock')renderStock();
   if(name==='export'){syncExpWH();initExportDates();initSkuFilter();document.getElementById('exportPreviewArea').innerHTML='';}
-  if(name==='history')renderHist();
+  if(name==='history')loadRecent();
   if(name==='tank')renderTankPage();
 }
 
@@ -1998,7 +2437,7 @@ function loadStockCache(){
   try{
     const c=JSON.parse(localStorage.getItem(STOCK_CACHE_KEY)||'null');
     if(c&&Array.isArray(c.rows)&&c.rows.length){
-      applyStockRows(c.rows);
+      applyStockRows(c.rows);applyPendingToStock();
       stockCacheTime=c.t||Date.now();
       stockCacheCount=c.rows.length;
       return true;
@@ -2041,7 +2480,7 @@ function loadStockFromSheet(){
     fetchStockOnce().then(function(rows){
       // ได้ข้อมูลว่างทั้งที่เคยมีข้อมูล = ผิดปกติ ไม่เอามาทับ
       if(rows.length===0&&stockCacheCount>0)throw new Error('ได้รับข้อมูลว่าง');
-      applyStockRows(rows);
+      applyStockRows(rows);applyPendingToStock();
       lastFreshAt=Date.now();
       stockCacheCount=rows.length;
       saveStockCache(rows);
@@ -2066,13 +2505,17 @@ function loadStockFromSheet(){
 
 // กลับมาเปิดแอปอีกครั้งหลังพักไว้ → ดึงข้อมูลใหม่ถ้าเก่าเกิน 2 นาทีหรือยังไม่เคยโหลดสำเร็จ
 document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState==='visible'&&outbox.length)outboxNow();
   if(document.visibilityState==='visible'&&!stockLoading&&(Date.now()-lastFreshAt)>120000)loadStockFromSheet();
 });
 
 // เริ่มต้น: วาดจากข้อมูลที่จำไว้ทันที (ถ้ามี) แล้วดึงข้อมูลสดตามมา
 fillSelects();stockFirstRender=true;
+PRODUCT_OPTS_HTML=document.getElementById('txSkuSelect').innerHTML;
+loadOutbox();
 loadStockCache();
 loadStockFromSheet();
+pumpOutbox();
 renderAllStock();
 loadProducts();
 // PIN Enter key
@@ -2090,18 +2533,14 @@ document.getElementById('txSku').addEventListener('input',function(){
   this.classList.toggle('err',!ok&&v.length>0);
   const errEl=document.getElementById('skuErr');
   if(errEl) errEl.style.display=(!ok&&v.length>0)?'block':'none';
-  // แสดง/ซ่อน Furnace dropdown ตาม SKU
-  const CL_SKUS=['CL-2.5','CL-3.2','CL-3.2C'];
-  const showF=CL_SKUS.includes(v.toUpperCase());
-  document.querySelectorAll('#lotRowsWrap .furnace-cell').forEach(function(el){
-    el.style.display=showF?'block':'none';
-  });
+  // แสดง/ซ่อน Furnace dropdown ตาม SKU (และรายการ Lot ในโหมดเบิก)
+  onSkuChanged();
 });
 document.getElementById('quickSku').addEventListener('input',quickSearch);
 document.getElementById('stockSearch').addEventListener('input',renderStock);
 document.getElementById('stockZone').addEventListener('change',renderStock);
-document.getElementById('histSearch').addEventListener('input',renderHist);
-document.getElementById('histType').addEventListener('change',renderHist);
+document.getElementById('histSearch').addEventListener('input',function(){renderHist();});
+document.getElementById('histType').addEventListener('change',function(){renderHist();});
 document.getElementById('expDateFrom').addEventListener('change',function(){});
 document.getElementById('expDateTo').addEventListener('change',function(){});
 document.getElementById('expWH').addEventListener('change',function(){});
