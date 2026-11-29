@@ -196,11 +196,15 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .stk-view-btn.active{background:var(--bg2);color:var(--accent);box-shadow:0 1px 3px rgba(0,0,0,.08)}
 .sk-tools{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--text3);margin:0 2px 8px}
 .sk-tools button{border:1px solid var(--border2);background:var(--bg2);color:var(--text2);font-family:var(--font);font-size:12px;font-weight:600;padding:5px 10px;border-radius:7px;margin-left:4px;cursor:pointer}
-.sk-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
-.sk-head{padding:12px 14px;background:var(--bg3);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-card{background:var(--bg2);border:1.5px solid var(--border);border-left:6px solid var(--accent);border-radius:var(--radius);margin-bottom:10px;overflow:hidden;box-shadow:0 1px 3px rgba(0,0,0,.04)}
+.sk-head{padding:12px 14px;background:var(--bg2);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sk-card.open .sk-head{border-bottom:1px solid var(--border)}
+.sk-card.open .sk-body{background:var(--bg)}
 .sk-head.static{cursor:default}
 .sk-head-top{display:flex;align-items:center;gap:8px}
 .sk-total{margin-left:auto;font-family:var(--mono);font-size:15px}
+.sk-total .sk-q{font-size:22px}
+.sk-code{font-family:var(--mono);font-size:21px;font-weight:800;color:var(--text);letter-spacing:.3px}
 .sk-whtitle{font-size:16px;font-weight:800}
 .sk-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
 .sk-pill{font-size:12.5px;font-weight:600;padding:3px 9px;border-radius:999px;border:1.5px solid var(--border);background:var(--bg2);white-space:nowrap}
@@ -242,6 +246,12 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .sk-found{background:#eff6ff;border:1px solid #bfdbfe;border-radius:10px;padding:8px 12px;margin-bottom:8px;font-size:14px;color:#1e3a8a}
 .sk-found div{font-size:11.5px;color:var(--text3);margin-top:2px}
 .lot-hint{font-size:11.5px;color:var(--text3);margin-top:4px}
+
+/* ส่วนตัวกรองค้างไว้ด้านบนเวลาเลื่อน */
+.stk-sticky{position:sticky;top:0;z-index:20;background:var(--bg);margin:-12px -12px 8px;padding:12px 12px 4px;box-shadow:0 6px 10px -8px rgba(15,23,42,.25)}
+.stk-sticky .filter-row{margin-bottom:8px}
+.stk-sticky .sk-tools{margin-bottom:4px}
+.stk-sticky .sk-found{margin-bottom:6px;padding:6px 12px}
 
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
@@ -507,6 +517,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 
     <!-- PAGE: STOCK -->
     <div class="page" id="page-stock">
+      <div class="stk-sticky">
       <div style="display:flex;gap:6px;margin-bottom:10px">
         <button class="stock-wh-btn active" onclick="switchStockWH('',this)">ทั้งหมด</button>
         <button class="stock-wh-btn" onclick="switchStockWH('78',this)">7-8</button>
@@ -517,6 +528,8 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
       <div class="filter-row">
         <input id="stockSearch" placeholder="🔍 รหัส / Lot / Lot จริง เช่น 2611/034">
         <select id="stockZone"><option value="">ทุก Zone</option></select>
+      </div>
+      <div id="stockTools"></div>
       </div>
       <div id="stockList"></div>
     </div>
@@ -1899,10 +1912,12 @@ function renderStock(){
     sum='<div class="sk-found">พบ <b>'+items.length+'</b> Lot'+(maybe?' (ตรง '+ok+' · ใกล้เคียง '+maybe+')':'')
       +'<div>Lot จริงอ่านจากหมายเหตุตอนรับ ถ้าเบิกไปบางส่วนแล้ว ของอาจไม่อยู่ครบ</div></div>';
   }
-  if(!items.length){el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่พบข้อมูล Stock</div></div>';return;}
+  const tb=document.getElementById('stockTools');
+  if(!items.length){if(tb)tb.innerHTML='';el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่พบข้อมูล Stock</div></div>';return;}
   const tools='<div class="sk-tools"><span>'+(STK_VIEW==='sku'?'แตะชื่อสินค้าเพื่อดูแยกคลัง/โซน/Lot':'แตะโซนเพื่อดูของในโซน')+'</span>'
     +'<span><button onclick="stkExpandAll(true)">ขยายทั้งหมด</button><button onclick="stkExpandAll(false)">ย่อ</button></span></div>';
-  el.innerHTML=sum+tools+(STK_VIEW==='zone'?stkRenderByZone(items,res.filtered):stkRenderBySku(items,res.filtered));
+  if(tb)tb.innerHTML=sum+tools; else el.innerHTML=sum+tools;
+  el.innerHTML=(tb?'':el.innerHTML)+(STK_VIEW==='zone'?stkRenderByZone(items,res.filtered):stkRenderBySku(items,res.filtered));
 }
 
 function stkLotRows(list,showSku){
@@ -1957,9 +1972,9 @@ function stkRenderBySku(items,filtered){
         +'</div>';
       }).join('');
     }
-    return'<div class="sk-card">'
+    return'<div class="sk-card'+(openS?' open':'')+'">'
       +'<div class="sk-head" onclick="stkToggle(\''+kS+'\')">'
-        +'<div class="sk-head-top">'+stkChev(openS)+'<span class="tag">'+esc(sku)+'</span><span class="sk-total">'+stkQty(total,unit)+'</span></div>'
+        +'<div class="sk-head-top">'+stkChev(openS)+'<span class="sk-code">'+esc(sku)+'</span><span class="sk-total">'+stkQty(total,unit)+'</span></div>'
         +'<div class="sk-pills">'+whPills+furPills+'</div>'
       +'</div>'
       +(openS?'<div class="sk-body">'+body+'</div>':'')
