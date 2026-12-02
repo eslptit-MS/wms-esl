@@ -317,6 +317,14 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .sm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #94a3b8}
 .sm-dot.unk{border:1.5px dashed #b45309;background:transparent}
 
+.snap-ov{position:fixed;inset:0;z-index:9999;background:rgba(15,23,42,.85);display:none;flex-direction:column;padding:10px;gap:6px}
+.snap-bar{display:flex;gap:6px}
+.snap-bar button{border:0;border-radius:10px;padding:12px 10px;font-family:var(--font);font-size:15px;font-weight:700;cursor:pointer}
+.snap-b1{flex:1;background:#2563eb;color:#fff}.snap-b2{background:#fff;color:#0f172a}.snap-b3{background:#475569;color:#fff}
+.snap-tip{color:#cbd5e1;font-size:12px;text-align:center}
+.snap-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:10px}
+.snap-scroll img{display:block;width:100%;max-width:640px;margin:0 auto;-webkit-touch-callout:default}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -2259,16 +2267,45 @@ async function stkSnapshot(){
     const canvas=await html2canvas(box,{scale:scale,backgroundColor:'#f8fafc',useCORS:true,logging:false,windowWidth:box.scrollWidth});
     const blob=await new Promise(function(ok){canvas.toBlob(ok,'image/png');});
     const name='WMS_Stock_'+(STK_VIEW||'')+'_'+todayStr()+'.png';
-    const file=new File([blob],name,{type:'image/png'});
-    if(navigator.canShare&&navigator.canShare({files:[file]})){
-      try{ await navigator.share({files:[file],title:'Stock คลังสินค้า'}); }catch(e){ if(e&&e.name!=='AbortError')throw e; }
-    }else{
-      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
-    }
-    showToast('สร้างภาพแล้ว',true);
+    stkSnapShow(blob,name);
   }catch(err){ showToast('บันทึกภาพไม่สำเร็จ: '+(err.message||err),false); }
   finally{ if(box)box.remove(); document.querySelectorAll('.snap-btn').forEach(function(b){b.disabled=false;b.textContent='📷 บันทึกเป็นภาพ';}); }
 }
+
+// แสดงภาพที่สร้างแล้วในหน้าต่าง ให้กดแชร์/บันทึกอีกครั้ง
+// (เบราว์เซอร์อนุญาตเปิดหน้าแชร์เฉพาะตอนกดปุ่มทันที — ถ้าแชร์หลังสร้างภาพนานๆ แท็บเล็ต/iPad จะไม่ยอม)
+let SNAP_BLOB=null, SNAP_NAME='', SNAP_URL='';
+function stkSnapShow(blob,name){
+  SNAP_BLOB=blob; SNAP_NAME=name;
+  if(SNAP_URL)URL.revokeObjectURL(SNAP_URL);
+  SNAP_URL=URL.createObjectURL(blob);
+  let ov=document.getElementById('snapOverlay');
+  if(!ov){
+    ov=document.createElement('div'); ov.id='snapOverlay'; ov.className='snap-ov';
+    ov.innerHTML='<div class="snap-bar"><button class="snap-b1" onclick="stkSnapShare()">📤 แชร์ / บันทึกภาพ</button>'
+      +'<button class="snap-b2" onclick="stkSnapDownload()">⬇ ดาวน์โหลด</button><button class="snap-b3" onclick="stkSnapClose()">✕ ปิด</button></div>'
+      +'<div class="snap-tip">ถ้าปุ่มแชร์ใช้ไม่ได้ ให้กดค้างที่ภาพแล้วเลือก "บันทึกรูปภาพ"</div>'
+      +'<div class="snap-scroll"><img id="snapImg" alt="ภาพสต็อก"></div>';
+    document.body.appendChild(ov);
+  }
+  document.getElementById('snapImg').src=SNAP_URL;
+  ov.style.display='flex';
+}
+async function stkSnapShare(){
+  if(!SNAP_BLOB)return;
+  const file=new File([SNAP_BLOB],SNAP_NAME,{type:'image/png'});
+  if(navigator.canShare&&navigator.canShare({files:[file]})){
+    try{ await navigator.share({files:[file],title:'Stock คลังสินค้า'}); return; }
+    catch(e){ if(e&&e.name==='AbortError')return; }
+  }
+  stkSnapDownload();
+}
+function stkSnapDownload(){
+  if(!SNAP_URL)return;
+  const a=document.createElement('a'); a.href=SNAP_URL; a.download=SNAP_NAME; document.body.appendChild(a); a.click(); a.remove();
+  showToast('ถ้าไม่มีไฟล์ดาวน์โหลด ให้กดค้างที่ภาพแล้วเลือกบันทึกรูปภาพ',true);
+}
+function stkSnapClose(){ const ov=document.getElementById('snapOverlay'); if(ov)ov.style.display='none'; }
 // ── History ──
 // (renderHist ใหม่อยู่ในบล็อก v34 ด้านบน)
 
