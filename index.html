@@ -590,7 +590,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
         <div class="form-title">🔍 ค้นหาสินค้า</div>
         <div class="search-input-wrap">
           <span class="search-icon">🔎</span>
-          <input id="quickSku" placeholder="พิมพ์รหัส เพื่อดูว่าอยู่ที่ไหน..." autocapitalize="characters">
+          <input id="quickSku" type="search" name="q_quickSku" autocomplete="off" data-lpignore="true" placeholder="พิมพ์รหัส เพื่อดูว่าอยู่ที่ไหน..." autocapitalize="characters">
         </div>
         <div id="quickResult"></div>
       </div>
@@ -607,7 +607,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
       </div>
       <div class="stk-view"><button class="stk-view-btn" data-v="sku" onclick="setStockView('sku')">📦 ตามสินค้า</button><button class="stk-view-btn" data-v="zone" onclick="setStockView('zone')">🗺 ตามโซน</button><button class="stk-view-btn" data-v="sum" onclick="setStockView('sum')">📊 สรุป</button></div>
       <div class="filter-row">
-        <input id="stockSearch" placeholder="🔍 รหัส / Lot / Lot จริง เช่น 2611/034">
+        <input id="stockSearch" type="search" name="q_stockSearch" autocomplete="off" data-lpignore="true" placeholder="🔍 รหัส / Lot / Lot จริง เช่น 2611/034">
         <select id="stockZone"><option value="">ทุก Zone</option></select>
       </div>
       <div id="stockTools"></div>
@@ -679,7 +679,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
         </div>
         <div class="fg" style="margin-top:8px">
           <label>ค้นหา Lot (ไม่บังคับ)</label>
-          <input id="expLot" placeholder="เช่น 2611ORANGE, ส้ม 2611, 2611/034, /034, 3.25">
+          <input id="expLot" type="search" name="q_expLot" autocomplete="off" data-lpignore="true" placeholder="เช่น 2611ORANGE, ส้ม 2611, 2611/034, /034, 3.25">
           <div class="lot-hint">พิมพ์ Lot ที่เราตั้ง หรือ Lot จริง ระบบหาแบบหยาบให้ (Lot จริงอ่านจากหมายเหตุ) · ✓ ตรง · ≈ ใกล้เคียง</div>
         </div>
       </div>
@@ -711,7 +711,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
     <!-- PAGE: HISTORY (moved here) -->
     <div class="page" id="page-history">
       <div class="filter-row">
-        <input id="histSearch" placeholder="🔍 SKU / Zone / ผู้ทำ...">
+        <input id="histSearch" type="search" name="q_histSearch" autocomplete="off" data-lpignore="true" placeholder="🔍 SKU / Zone / ผู้ทำ...">
         <select id="histType">
           <option value="">ทุกประเภท</option>
           <option value="in">รับเข้า</option>
@@ -774,7 +774,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
     <div style="font-size:32px;margin-bottom:8px">🔐</div>
     <div style="font-size:17px;font-weight:700;color:var(--text);margin-bottom:4px">ใส่รหัสผ่าน</div>
     <div style="font-size:13px;color:var(--text3);margin-bottom:20px">เฉพาะเจ้าหน้าที่เท่านั้น</div>
-    <input id="pinInput" type="password" inputmode="numeric" maxlength="10"
+    <input id="pinInput" type="password" name="wms_pin" autocomplete="new-password" data-lpignore="true" inputmode="numeric" maxlength="10"
       placeholder="รหัสผ่าน"
       style="width:100%;padding:14px;border-radius:10px;border:1.5px solid var(--border2);background:var(--bg3);color:var(--text);font-size:20px;text-align:center;letter-spacing:6px;font-family:var(--mono);margin-bottom:8px">
     <div id="pinErr" style="color:#dc2626;font-size:13px;height:18px;margin-bottom:8px"></div>
@@ -3294,6 +3294,22 @@ document.getElementById('txSku').addEventListener('input',function(){
 });
 document.getElementById('quickSku').addEventListener('input',quickSearch);
 document.getElementById('stockSearch').addEventListener('input',renderStock);
+// ล้างช่องค้นหาที่เบราว์เซอร์เติมให้เองตอนเปิดหน้า (ไม่ล้างถ้าผู้ใช้กำลังพิมพ์อยู่)
+(function(){
+  function clearAuto(){
+    ['histSearch','stockSearch','expLot'].forEach(function(id){
+      const el=document.getElementById(id);
+      if(el&&el.value&&document.activeElement!==el&&!el.dataset.typed){el.value='';}
+    });
+    if(typeof renderStock==='function')try{renderStock();}catch(e){}
+    if(typeof renderHist==='function'&&document.getElementById('histList'))try{renderHist();}catch(e){}
+  }
+  ['histSearch','stockSearch','expLot'].forEach(function(id){
+    const el=document.getElementById(id);
+    if(el)el.addEventListener('keydown',function(){el.dataset.typed='1';});
+  });
+  setTimeout(clearAuto,600); setTimeout(clearAuto,2000);
+})();
 insStatus();
 document.querySelectorAll('.stk-view-btn').forEach(function(b){b.classList.toggle('active',b.dataset.v===STK_VIEW);});
 document.getElementById('stockZone').addEventListener('change',renderStock);
