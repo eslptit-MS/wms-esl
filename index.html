@@ -325,6 +325,15 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .snap-scroll{flex:1;overflow:auto;-webkit-overflow-scrolling:touch;background:#fff;border-radius:10px}
 .snap-scroll img{display:block;width:100%;max-width:640px;margin:0 auto;-webkit-touch-callout:default}
 
+.snap-wbar{display:flex;align-items:center;justify-content:center;gap:6px;color:#e2e8f0;font-size:13px}
+.snap-w{border:1.5px solid #64748b;background:transparent;color:#e2e8f0;border-radius:999px;padding:6px 12px;font-family:var(--font);font-size:13px;font-weight:700;cursor:pointer}
+.snap-w.on{background:#fff;color:#0f172a;border-color:#fff}
+.snap-w:disabled{opacity:.5}
+/* ภาพแบบกว้าง: ตัวหนังสือใหญ่ขึ้นเล็กน้อยให้อ่านง่ายเมื่อย่อดู */
+.snap-box.wide{font-size:19px}
+.snap-box.wide .sm-chiprow{gap:8px}
+.snap-box.wide .sm-t{font-size:14px}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -2246,8 +2255,11 @@ function loadH2C(){
     document.head.appendChild(s);
   });
 }
-async function stkSnapshot(){
-  const btns=document.querySelectorAll('.snap-btn'); btns.forEach(function(b){b.disabled=true;b.textContent='⏳ กำลังสร้างภาพ...';});
+let SNAP_WIDE=lsGet('wms_snap_wide','1')==='1';   // ค่าเริ่มต้น: ภาพแบบจอกว้าง
+async function stkSnapshot(wide){
+  if(typeof wide==='boolean'){SNAP_WIDE=wide;lsSet('wms_snap_wide',wide?'1':'0');}
+  const W=SNAP_WIDE?860:440;
+  const btns=document.querySelectorAll('.snap-btn, .snap-w'); btns.forEach(function(b){b.disabled=true;if(b.classList.contains('snap-btn'))b.textContent='⏳ กำลังสร้างภาพ...';});
   let box=null;
   try{
     await loadH2C();
@@ -2257,19 +2269,20 @@ async function stkSnapshot(){
       STK_FILTER?(STK_FILTER.sku+' · '+smColorLabel(STK_FILTER.color)[1]+(STK_FILTER.fur===null?'':' · '+(STK_FILTER.fur||'ไม่ระบุเตา'))):'',
       STK_VIEW==='sum'?('แยกแล้วตั้งแต่ '+smMonLabel(SM_CUT)):''].filter(Boolean).join(' · ');
     box=document.createElement('div');
-    box.className='snap-box';
+    box.className='snap-box'+(SNAP_WIDE?' wide':''); box.style.width=W+'px';
     box.innerHTML='<div class="snap-head"><div>📦 Stock คลังสินค้า ESL&amp;TSC — '+esc(viewName)+'</div><small>ข้อมูล ณ '+esc(nowStr())+' · '+esc(filt)+'</small></div>';
     const list=document.getElementById('stockList').cloneNode(true); list.removeAttribute('id');
     list.querySelectorAll('select').forEach(function(sel,i){ const src=document.querySelectorAll('#stockList select')[i]; const sp=document.createElement('b'); sp.textContent=src&&src.selectedOptions[0]?src.selectedOptions[0].text:''; sel.replaceWith(sp); });
     box.appendChild(list);
     document.body.appendChild(box);
-    const h=box.scrollHeight, scale=Math.max(1,Math.min(2,14000/h));
+    // จำกัดขนาดภาพไม่ให้เกินที่มือถือ/แท็บเล็ตรับได้ (สูงไม่เกิน ~14000px, พื้นที่ไม่เกิน ~15 ล้านพิกเซล)
+    const h=box.scrollHeight, scale=Math.max(0.75,Math.min(2,14000/h,Math.sqrt(15e6/(W*h))));
     const canvas=await html2canvas(box,{scale:scale,backgroundColor:'#f8fafc',useCORS:true,logging:false,windowWidth:box.scrollWidth});
     const blob=await new Promise(function(ok){canvas.toBlob(ok,'image/png');});
     const name='WMS_Stock_'+(STK_VIEW||'')+'_'+todayStr()+'.png';
     stkSnapShow(blob,name);
   }catch(err){ showToast('บันทึกภาพไม่สำเร็จ: '+(err.message||err),false); }
-  finally{ if(box)box.remove(); document.querySelectorAll('.snap-btn').forEach(function(b){b.disabled=false;b.textContent='📷 บันทึกเป็นภาพ';}); }
+  finally{ if(box)box.remove(); document.querySelectorAll('.snap-btn').forEach(function(b){b.disabled=false;b.textContent='📷 บันทึกเป็นภาพ';}); document.querySelectorAll('.snap-w').forEach(function(b){b.disabled=false;}); stkSnapWBtns(); }
 }
 
 // แสดงภาพที่สร้างแล้วในหน้าต่าง ให้กดแชร์/บันทึกอีกครั้ง
@@ -2284,11 +2297,14 @@ function stkSnapShow(blob,name){
     ov=document.createElement('div'); ov.id='snapOverlay'; ov.className='snap-ov';
     ov.innerHTML='<div class="snap-bar"><button class="snap-b1" onclick="stkSnapShare()">📤 แชร์ / บันทึกภาพ</button>'
       +'<button class="snap-b2" onclick="stkSnapDownload()">⬇ ดาวน์โหลด</button><button class="snap-b3" onclick="stkSnapClose()">✕ ปิด</button></div>'
+      +'<div class="snap-wbar">รูปแบบภาพ <button class="snap-w" data-w="0" onclick="stkSnapshot(false)">📱 แคบ (มือถือ)</button><button class="snap-w" data-w="1" onclick="stkSnapshot(true)">🖥 กว้าง (จอใหญ่/พิมพ์)</button></div>'
       +'<div class="snap-tip">ถ้าปุ่มแชร์ใช้ไม่ได้ ให้กดค้างที่ภาพแล้วเลือก "บันทึกรูปภาพ"</div>'
       +'<div class="snap-scroll"><img id="snapImg" alt="ภาพสต็อก"></div>';
     document.body.appendChild(ov);
   }
   document.getElementById('snapImg').src=SNAP_URL;
+  document.getElementById('snapImg').style.maxWidth=SNAP_WIDE?'1000px':'640px';
+  stkSnapWBtns();
   ov.style.display='flex';
 }
 async function stkSnapShare(){
@@ -2306,6 +2322,8 @@ function stkSnapDownload(){
   showToast('ถ้าไม่มีไฟล์ดาวน์โหลด ให้กดค้างที่ภาพแล้วเลือกบันทึกรูปภาพ',true);
 }
 function stkSnapClose(){ const ov=document.getElementById('snapOverlay'); if(ov)ov.style.display='none'; }
+
+function stkSnapWBtns(){ document.querySelectorAll('.snap-w').forEach(function(b){b.classList.toggle('on',(b.dataset.w==='1')===SNAP_WIDE);}); }
 // ── History ──
 // (renderHist ใหม่อยู่ในบล็อก v34 ด้านบน)
 
