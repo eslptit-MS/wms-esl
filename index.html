@@ -253,6 +253,47 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .stk-sticky .sk-tools{margin-bottom:4px}
 .stk-sticky .sk-found{margin-bottom:6px;padding:6px 12px}
 
+/* ── สรุป โมล×เตา ── */
+.sm-ctl{background:var(--bg2);border:1px solid var(--border);border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:14px;font-weight:600}
+.sm-ctl select{font-family:var(--font);font-size:15px;font-weight:700;padding:4px 8px;border-radius:7px;border:1.5px solid var(--border2);margin-left:4px}
+.sm-ctl div{font-size:11.5px;font-weight:400;color:var(--text3);margin-top:6px}
+.sm-sec{background:var(--bg2);border:1px solid var(--border);border-radius:10px;margin-bottom:8px;overflow:hidden}
+.sm-sec.new{border-color:#86efac}
+.sm-sh{display:flex;align-items:center;gap:6px;padding:9px 12px;font-size:14px;font-weight:700}
+.sm-sh span{margin-left:auto;font-family:var(--mono)}
+.sm-sec.new .sm-sh{background:#f0fdf4;color:#166534}
+.sm-sec.old .sm-sh{background:var(--bg3);color:var(--text2);cursor:pointer}
+.sm-warn{font-size:12.5px;color:#b45309;background:#fffbeb;padding:6px 12px;border-top:1px solid #fde68a}
+.sm-tw{overflow-x:auto}
+.sm-t{width:100%;border-collapse:collapse;font-size:13px}
+.sm-t th{background:var(--bg3);color:var(--text2);font-weight:700;padding:7px 6px;text-align:center;white-space:nowrap;border-bottom:1px solid var(--border)}
+.sm-t th:first-child{text-align:left}
+.sm-t th.nofur{color:#b45309}
+.sm-t td{padding:6px;border-bottom:1px solid #f1f5f9;text-align:center;white-space:nowrap}
+.sm-rl{text-align:left!important}
+.sm-rl b{font-size:14px}
+.sm-rl small{display:block;font-size:11px;color:var(--text3);margin-left:20px}
+.sm-sw{display:inline-block;width:13px;height:13px;border-radius:4px;border:1px solid #94a3b8;margin-right:7px;vertical-align:-1px}
+.sm-c{cursor:pointer;-webkit-tap-highlight-color:transparent}
+.sm-c:hover{background:#eff6ff}
+.sm-c b{display:block;font-family:var(--mono);font-size:16px;color:var(--accent)}
+.sm-c small{font-size:10.5px;color:var(--text3)}
+.sm-c.nofur b{color:#b45309}
+.sm-c.tot b{color:var(--text)}
+.sm-e{color:#cbd5e1}
+.sm-t tfoot td{font-weight:800;font-family:var(--mono);background:var(--bg3);border-top:1.5px solid var(--border2)}
+.sm-t tfoot td:first-child{font-family:var(--font);text-align:left}
+.sm-chip{background:#eef2ff;border:1.5px solid #a5b4fc;color:#3730a3;border-radius:10px;padding:7px 12px;margin-bottom:6px;font-size:14px;font-weight:700}
+.sm-chip button{float:right;border:1px solid #a5b4fc;background:#fff;color:#3730a3;border-radius:7px;font-family:var(--font);font-size:12px;font-weight:700;padding:3px 9px;cursor:pointer}
+.sm-chip div{font-size:11.5px;font-weight:500;color:#6366f1;margin-top:2px}
+
+/* ── ทุนประกัน ── */
+.ins-card{margin-bottom:14px;border-color:#c4b5fd}
+.ins-desc{font-size:13px;color:var(--text2);margin:4px 0 10px}
+.ins-imp{display:block;text-align:center;margin-top:8px;padding:10px;border:1.5px dashed #c4b5fd;border-radius:var(--radius-sm);color:#6d28d9;font-size:14px;font-weight:700;cursor:pointer}
+.ins-st{font-size:12px;color:var(--text3);margin-top:6px;text-align:center}
+.ins-msg{font-size:13.5px;margin-top:6px;color:var(--text)}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -524,7 +565,7 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
         <button class="stock-wh-btn" onclick="switchStockWH('910',this)">9-10</button>
         <button class="stock-wh-btn" onclick="switchStockWH('6',this)">6</button>
       </div>
-      <div class="stk-view"><button class="stk-view-btn" data-v="sku" onclick="setStockView('sku')">📦 ตามสินค้า</button><button class="stk-view-btn" data-v="zone" onclick="setStockView('zone')">🗺 ตามโซน</button></div>
+      <div class="stk-view"><button class="stk-view-btn" data-v="sku" onclick="setStockView('sku')">📦 ตามสินค้า</button><button class="stk-view-btn" data-v="zone" onclick="setStockView('zone')">🗺 ตามโซน</button><button class="stk-view-btn" data-v="sum" onclick="setStockView('sum')">📊 สรุป</button></div>
       <div class="filter-row">
         <input id="stockSearch" placeholder="🔍 รหัส / Lot / Lot จริง เช่น 2611/034">
         <select id="stockZone"><option value="">ทุก Zone</option></select>
@@ -611,6 +652,16 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
         <button onclick="exportCSV()" class="btn" style="background:#16a34a;color:#fff;border-color:#16a34a;padding:14px;font-size:16px;font-weight:700">
           📥 ดาวน์โหลด CSV
         </button>
+      </div>
+
+      <!-- ทุนประกัน -->
+      <div class="form-card ins-card">
+        <div class="form-title">🛡 สรุปทุนประกันตามคลัง (Excel)</div>
+        <div class="ins-desc">ดาวน์โหลดสต็อกทุกคลังเป็น Excel แยกบริษัท ESL / TSC / อื่นๆ กรอกต้นทุนต่อหน่วยในชีต "ต้นทุน" แล้วไฟล์จะคำนวณมูลค่าแยกคลังให้</div>
+        <button id="insBtn" onclick="insExport()" class="btn" style="background:#7c3aed;color:#fff;border-color:#7c3aed;padding:14px;font-size:16px;font-weight:700;width:100%">📥 ดาวน์โหลด Excel ทุนประกัน</button>
+        <label class="ins-imp">📂 นำเข้าต้นทุนจากไฟล์เดิม<input type="file" accept=".xlsx" onchange="insImport(this)" hidden></label>
+        <div id="insStatus" class="ins-st"></div>
+        <div id="insMsg" class="ins-msg"></div>
       </div>
 
       <!-- Preview area -->
@@ -1258,6 +1309,7 @@ function loadProducts(){
         const label=p.name?p.code+' — '+p.name:p.code;
         return '<option value="'+esc(p.code)+'">'+esc(label)+'</option>';
       }).join('');
+      res.data.forEach(function(p){PRODUCT_NAMES[p.code]=p.name||'';});
       PRODUCT_OPTS_HTML='<option value="">-- เลือกรหัสสินค้า --</option>'+opts+'<option value="__other__">✏️ พิมพ์เอง...</option>';
       refreshSkuOptions();
     })
@@ -1841,6 +1893,108 @@ function lotWhyHtml(r){
   return'<span class="lot-why '+(r.lv===2?'ok':'maybe')+'">'+(r.lv===2?'✓ ':'≈ ')+esc(r.why)+'</span>';
 }
 
+// ── v35: มุมมอง "สรุป" — รหัส × ช่วงโมล × เตา แยกของใหม่ (ตั้งแต่เดือนที่กำหนด) กับของเก่า ──
+const SM_COLORS=[
+  ['ORANGE','ส้ม','2.21–2.40','#f97316'],['YELLOW','เหลือง','2.41–2.60','#facc15'],['PURPLE','ม่วง','2.61–2.99','#a855f7'],
+  ['GREENL','เขียวอ่อน','3.00–3.10','#86efac'],['GREEN','เขียว','ไม่ระบุอ่อน/เข้ม','#22c55e'],['GREEND','เขียวเข้ม','3.11–3.20','#15803d'],
+  ['PINK','ชมพู','3.21–3.30','#f472b6'],['WHITE','ขาว','3.31–3.50','#ffffff'],['BLUE','ฟ้า','ขาย','#60a5fa'],
+  ['H+','H+','','#94a3b8'],['','ไม่ระบุช่วงโมล','','']];
+const SM_FURS=['F#1','F#2','F#3','F#4',''];
+let SM_CUT=lsGet('wms_sm_cut','2611');
+let STK_FILTER=null;   // {sku,color,fur,isNew} จากการแตะตัวเลขในหน้าสรุป
+function smColor(lot){
+  const n=lotNorm(lot);
+  for(const c of ['GREEND','GREENL','ORANGE','YELLOW','PURPLE','PINK','WHITE','BLUE']) if(n.indexOf(c)>=0)return c;
+  if(n.indexOf('GREEN')>=0)return'GREEN';
+  if(n.indexOf('H+')>=0)return'H+';
+  return'';
+}
+function smFur(r){
+  const f=String(r.furnace||'').toUpperCase().replace(/\s/g,'');
+  let m=f.match(/(\d)/); if(m)return'F#'+m[1];
+  m=String(r.lot||'').match(/^\s*\d\.\d\s*\/\s*(\d)\s*-/); if(m)return'F#'+m[1];
+  return'';
+}
+function smMonth(r){ return lotYYMM(r.lot)||(/^\d{4}-\d{2}/.test(r.date||'')?r.date.slice(2,4)+r.date.slice(5,7):''); }
+function smIsNew(r){ const m=smMonth(r); return !!m&&m>=SM_CUT; }
+function smMonLabel(m){ return m?m.slice(2,4)+'/'+m.slice(0,2):'?'; }
+function smColorLabel(c){ const x=SM_COLORS.find(function(a){return a[0]===c;}); return x||['', c,'','']; }
+function smSetCut(v){ SM_CUT=v; lsSet('wms_sm_cut',v); renderStock(); }
+function smMatchFilter(r){
+  const F=STK_FILTER; if(!F)return true;
+  if(r.sku!==F.sku)return false;
+  if(smColor(r.lot)!==F.color)return false;
+  if(F.fur!==null&&smFur(r)!==F.fur)return false;
+  return smIsNew(r)===F.isNew;
+}
+function smDrill(sku,color,fur,isNew){
+  STK_FILTER={sku:sku,color:color,fur:fur,isNew:isNew};
+  STK_VIEW='sku'; STK_OPEN.clear(); STK_ALL=true;
+  document.querySelectorAll('.stk-view-btn').forEach(function(b){b.classList.toggle('active',b.dataset.v==='sku');});
+  renderStock();
+  const bs=document.getElementById('bodyScroll'); if(bs)bs.scrollTop=0;
+}
+function smClearFilter(){ STK_FILTER=null; STK_ALL=null; renderStock(); }
+function smFilterChip(){
+  const F=STK_FILTER; if(!F)return'';
+  const c=smColorLabel(F.color);
+  return'<div class="sm-chip">🔎 '+esc(F.sku)+' · '+esc(c[1])+(F.fur===null?'':' · '+(F.fur||'ไม่ระบุเตา'))
+    +' · '+(F.isNew?'ตั้งแต่ '+smMonLabel(SM_CUT):'ก่อน '+smMonLabel(SM_CUT))
+    +' <button onclick="smClearFilter()">✕ ล้าง</button><div>เรียง Lot เก่าไปใหม่ เบิกจากบนลงล่าง</div></div>';
+}
+function smMonthOptions(items){
+  const ms={}; items.forEach(function(r){const m=smMonth(r); if(m)ms[m]=1;}); ms[SM_CUT]=1;
+  return Object.keys(ms).sort().map(function(m){return'<option value="'+m+'"'+(m===SM_CUT?' selected':'')+'>'+smMonLabel(m)+'</option>';}).join('');
+}
+// ตาราง ช่วงโมล × เตา
+function smTable(sku,rows,isNew,unit){
+  const cell={}, rowT={}, colT={}, old={};
+  let total=0;
+  rows.forEach(function(r){
+    const c=smColor(r.lot), f=smFur(r), k=c+'|'+f, m=smMonth(r);
+    cell[k]=(cell[k]||0)+r.qty; rowT[c]=(rowT[c]||0)+r.qty; colT[f]=(colT[f]||0)+r.qty; total+=r.qty;
+    if(m&&(!old[k]||m<old[k]))old[k]=m;
+    if(m&&(!old['R|'+c]||m<old['R|'+c]))old['R|'+c]=m;
+  });
+  const furs=SM_FURS.filter(function(f){return colT[f];});
+  const cols=SM_COLORS.filter(function(c){return rowT[c[0]];});
+  const q=function(s){return"'"+String(s).replace(/'/g,"\\'")+"'";};
+  let h='<div class="sm-tw"><table class="sm-t"><thead><tr><th>ช่วงโมล</th>'
+    +furs.map(function(f){return'<th class="'+(f?'':'nofur')+'">'+(f?'🔥'+f:'ไม่ระบุเตา')+'</th>';}).join('')
+    +'<th>รวม</th></tr></thead><tbody>';
+  cols.forEach(function(c){
+    h+='<tr><td class="sm-rl"><span class="sm-sw" style="background:'+(c[3]||'transparent')+'"></span><b>'+c[1]+'</b>'+(c[2]?'<small>'+c[2]+'</small>':'')+'</td>';
+    furs.forEach(function(f){
+      const v=cell[c[0]+'|'+f];
+      h+=v?'<td class="sm-c'+(f?'':' nofur')+'" onclick="smDrill('+q(sku)+','+q(c[0])+','+q(f)+','+isNew+')"><b>'+v.toLocaleString()+'</b><small>'+smMonLabel(old[c[0]+'|'+f])+'</small></td>':'<td class="sm-e">·</td>';
+    });
+    h+='<td class="sm-c tot" onclick="smDrill('+q(sku)+','+q(c[0])+',null,'+isNew+')"><b>'+rowT[c[0]].toLocaleString()+'</b><small>เก่าสุด '+smMonLabel(old['R|'+c[0]])+'</small></td></tr>';
+  });
+  h+='</tbody><tfoot><tr><td>รวม</td>'+furs.map(function(f){return'<td>'+colT[f].toLocaleString()+'</td>';}).join('')+'<td>'+total.toLocaleString()+' <span class="sk-u">'+esc(unit)+'</span></td></tr></tfoot></table></div>';
+  return {html:h,total:total};
+}
+function stkRenderSummary(items){
+  const bySku={};
+  items.forEach(function(r){if(/^CL-/i.test(r.sku))(bySku[r.sku]=bySku[r.sku]||[]).push(r);});
+  const skus=Object.keys(bySku).sort();
+  if(!skus.length)return'<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่มีสต็อก CL ตามตัวกรองนี้</div></div>';
+  return'<div class="sm-ctl">สรุป CL ตามช่วงโมล × เตา · ของที่แยกแล้วเริ่มตั้งแต่เดือน <select onchange="smSetCut(this.value)">'+smMonthOptions(items)+'</select>'
+    +'<div>เดือนดูจาก Lot (เช่น 2611ORANGE) ถ้า Lot ไม่มีเดือนใช้วันที่รับ · ตัวเลขเล็กคือเดือนที่เก่าสุดในช่อง · แตะตัวเลขเพื่อดูว่าอยู่โซนไหน</div></div>'
+  +skus.map(function(sku){
+    const rows=bySku[sku], unit=rows[0].unit;
+    const nw=rows.filter(smIsNew), od=rows.filter(function(r){return !smIsNew(r);});
+    const tN=nw.length?smTable(sku,nw,true,unit):null, tO=od.length?smTable(sku,od,false,unit):null;
+    const kO='OLD|'+sku, openO=stkIsOpen(kO,!tN);
+    const noFurNew=nw.filter(function(r){return !smFur(r);}).reduce(function(s,r){return s+r.qty;},0);
+    return'<div class="sk-card open"><div class="sk-head static"><div class="sk-head-top"><span class="sk-code">'+esc(sku)+'</span><span class="sk-total">'+stkQty((tN?tN.total:0)+(tO?tO.total:0),unit)+'</span></div></div>'
+      +'<div class="sk-body">'
+      +(tN?'<div class="sm-sec new"><div class="sm-sh">✅ ตั้งแต่ '+smMonLabel(SM_CUT)+' (แยกโมล+เตา)<span>'+stkQty(tN.total,unit)+'</span></div>'
+          +(noFurNew?'<div class="sm-warn">⚠ มี '+noFurNew.toLocaleString()+' '+esc(unit)+' ที่ไม่ได้ระบุเตา ควรตรวจและแก้ไขรายการรับ</div>':'')+tN.html+'</div>':'')
+      +(tO?'<div class="sm-sec old"><div class="sm-sh" onclick="stkToggle(\''+kO+'\')">'+stkChev(openO)+' 📦 ของเก่าก่อน '+smMonLabel(SM_CUT)+' (ยังไม่แยกเตา)<span>'+stkQty(tO.total,unit)+'</span></div>'+(openO?tO.html:'')+'</div>':'')
+      +'</div></div>';
+  }).join('');
+}
+
 // ── Stock (v35: มุมมองแยก คลัง → โซน → Lot แบบกดขยาย) ──
 let STK_VIEW=lsGet('wms_stk_view','sku');
 const STK_OPEN=new Set();
@@ -1848,6 +2002,7 @@ let STK_ALL=null;
 let STK_SHOWNOTE=false;   // แสดงหมายเหตุ (Lot จริง) ใต้แต่ละ Lot ระหว่างค้นหา   // null = ตามค่าเริ่มต้น, true = ขยายทั้งหมด, false = ย่อทั้งหมด
 const WH_COLORS={'78':{bg:'#eff6ff',bd:'#bfdbfe',tx:'#2563eb'},'910':{bg:'#f0fdf4',bd:'#bbf7d0',tx:'#16a34a'},'6':{bg:'#fefce8',bd:'#fde68a',tx:'#a16207'}};
 function setStockView(v){
+  STK_FILTER=null;
   STK_VIEW=v; lsSet('wms_stk_view',v); STK_ALL=null; STK_OPEN.clear();
   document.querySelectorAll('.stk-view-btn').forEach(function(b){b.classList.toggle('active',b.dataset.v===v);});
   renderStock();
@@ -1896,7 +2051,9 @@ function stkCollect(){
       });
     });
   });
-  return {items:Object.values(map),filtered:!!(q||zf),searching:!!q};
+  let items=Object.values(map);
+  if(STK_FILTER)items=items.filter(smMatchFilter);
+  return {items:items,filtered:!!(q||zf||STK_FILTER),searching:!!q};
 }
 function stkZoneSort(a,b){ if(a==='NC')return 1; if(b==='NC')return -1; return a.localeCompare(b); }
 function stkLotSort(a,b){ return (a.date||'').localeCompare(b.date||'')||a.lot.localeCompare(b.lot); }
@@ -1913,11 +2070,11 @@ function renderStock(){
       +'<div>Lot จริงอ่านจากหมายเหตุตอนรับ ถ้าเบิกไปบางส่วนแล้ว ของอาจไม่อยู่ครบ</div></div>';
   }
   const tb=document.getElementById('stockTools');
-  if(!items.length){if(tb)tb.innerHTML='';el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่พบข้อมูล Stock</div></div>';return;}
-  const tools='<div class="sk-tools"><span>'+(STK_VIEW==='sku'?'แตะชื่อสินค้าเพื่อดูแยกคลัง/โซน/Lot':'แตะโซนเพื่อดูของในโซน')+'</span>'
+  if(!items.length){if(tb)tb.innerHTML=smFilterChip();el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่พบข้อมูล Stock</div></div>';return;}
+  const tools=STK_VIEW==='sum'?'':smFilterChip()+'<div class="sk-tools"><span>'+(STK_VIEW==='sku'?'แตะชื่อสินค้าเพื่อดูแยกคลัง/โซน/Lot':'แตะโซนเพื่อดูของในโซน')+'</span>'
     +'<span><button onclick="stkExpandAll(true)">ขยายทั้งหมด</button><button onclick="stkExpandAll(false)">ย่อ</button></span></div>';
   if(tb)tb.innerHTML=sum+tools; else el.innerHTML=sum+tools;
-  el.innerHTML=(tb?'':el.innerHTML)+(STK_VIEW==='zone'?stkRenderByZone(items,res.filtered):stkRenderBySku(items,res.filtered));
+  el.innerHTML=(tb?'':el.innerHTML)+(STK_VIEW==='sum'?stkRenderSummary(items):STK_VIEW==='zone'?stkRenderByZone(items,res.filtered):stkRenderBySku(items,res.filtered));
 }
 
 function stkLotRows(list,showSku){
@@ -2468,6 +2625,216 @@ function exportCSV(){
   });
 }
 
+// ══════════════════════════════════════════════════════════════════════════
+// v35: สรุปทุนประกันตามคลัง — ดาวน์โหลด Excel ให้กรอกต้นทุนต่อหน่วย แล้วคำนวณมูลค่าแยกคลัง × บริษัท
+// บริษัทเดาจากช่องผู้ส่งตอนรับ (Pl/esl → ESL, Pl/tsc → TSC) ; CL-* = ESL ; ไม่รู้ = อื่นๆ (แก้ในไฟล์ได้)
+// ══════════════════════════════════════════════════════════════════════════
+const INS_COS=['ESL','TSC','อื่นๆ'];
+const INS_LS='wms_ins_cost_v1';
+const EXCELJS_URL='https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js';
+let PRODUCT_NAMES={};
+function insSaved(){ try{return JSON.parse(lsGet(INS_LS,'{}'))||{};}catch(e){return{};} }
+function insStatus(){
+  const n=Object.keys(insSaved()).length, el=document.getElementById('insStatus');
+  if(el)el.textContent=n?('จำต้นทุนจากไฟล์เดิมไว้ '+n+' รายการ จะใส่ให้อัตโนมัติ'):'ยังไม่มีต้นทุนที่จำไว้ (ครั้งแรกกรอกในไฟล์ แล้วนำเข้ากลับมาเพื่อใช้ครั้งต่อไป)';
+}
+function loadScriptOnce(url){
+  return new Promise(function(ok,bad){
+    if(window.ExcelJS)return ok();
+    const s=document.createElement('script'); s.src=url; s.onload=function(){ok();}; s.onerror=function(){bad(new Error('โหลดตัวสร้าง Excel ไม่ได้ (ต้องต่ออินเทอร์เน็ต)'));};
+    document.head.appendChild(s);
+  });
+}
+function insGuessCo(sku,vote,saved,unit){
+  const sv=saved[sku+'|'+unit]||saved[sku+'|'];
+  if(sv&&INS_COS.indexOf(sv.co)>=0)return sv.co;
+  if(/^CL-/i.test(sku))return'ESL';
+  const v=vote[sku]; if(v){ if((v.TSC||0)>(v.ESL||0))return'TSC'; if((v.ESL||0)>(v.TSC||0))return'ESL'; }
+  return'อื่นๆ';
+}
+function insFetchVotes(){
+  return fetchWithTimeout(WORKER_URL+'?action=getLogs',{headers:{'X-WMS-Key':WMS_KEY}},30000)
+    .then(function(r){return r.json();})
+    .then(function(res){
+      const vote={};
+      (res.data||[]).map(sheetRowToLog).forEach(function(l){
+        if(l.type!=='in')return;
+        const s=String(l.sender||'').toLowerCase(), c=s.indexOf('tsc')>=0?'TSC':s.indexOf('esl')>=0?'ESL':'';
+        if(!c)return; (vote[l.sku]=vote[l.sku]||{})[c]=((vote[l.sku]||{})[c]||0)+1;
+      });
+      return vote;
+    }).catch(function(){return null;});
+}
+function insSetMsg(html){ const el=document.getElementById('insMsg'); if(el)el.innerHTML=html; }
+
+async function insExport(){
+  const btn=document.getElementById('insBtn'); if(btn)btn.disabled=true;
+  try{
+    if(!hasStockData()){insSetMsg('⚠ ยังโหลดสต็อกไม่สำเร็จ ลองใหม่อีกครั้ง');return;}
+    insSetMsg('⏳ กำลังเตรียมไฟล์...');
+    const votesP=insFetchVotes();
+    await loadScriptOnce(EXCELJS_URL);
+    const vote=await votesP, saved=insSaved();
+    // ── รวบรวมสต็อก ──
+    const det=[], agg={};
+    WH_LIST.forEach(function(wh){
+      zidOf(wh).concat(['NC']).forEach(function(z){
+        (STOCK[wh][z]||[]).forEach(function(r){
+          if(!(r.qty>0))return;
+          const unit=r.unit||'ถุง', key=r.sku+'|'+unit;
+          det.push({wh:whName(wh),zone:z==='NC'?'NC Hold':z,sku:r.sku,lot:r.lot||'',fur:r.furnace||'',date:r.date||'',qty:r.qty,unit:unit,key:key});
+          if(!agg[key])agg[key]={sku:r.sku,unit:unit,key:key};
+        });
+      });
+    });
+    if(!det.length){insSetMsg('ไม่มีสต็อก');return;}
+    const items=Object.values(agg).map(function(a){
+      a.co=insGuessCo(a.sku,vote||{},saved,a.unit);
+      const sv=saved[a.key]; a.cost=sv&&sv.cost!==''&&sv.cost!=null?Number(sv.cost):null;
+      a.name=PRODUCT_NAMES[a.sku]||(sv&&sv.name)||''; return a;
+    }).sort(function(a,b){return INS_COS.indexOf(a.co)-INS_COS.indexOf(b.co)||a.sku.localeCompare(b.sku)||a.unit.localeCompare(b.unit);});
+    const coOf={}; items.forEach(function(a){coOf[a.key]=a.co;});
+    const WHN=WH_LIST.map(whName);
+
+    // ── สร้างไฟล์ ──
+    const wb=new ExcelJS.Workbook(); wb.creator='WMS ESL&TSC'; wb.calcProperties.fullCalcOnLoad=true;
+    const F={name:'Tahoma',size:10}, FB={name:'Tahoma',size:10,bold:true};
+    const HEAD={type:'pattern',pattern:'solid',fgColor:{argb:'FF1E3A5F'}}, INPUT={type:'pattern',pattern:'solid',fgColor:{argb:'FFFFF2CC'}}, TOT={type:'pattern',pattern:'solid',fgColor:{argb:'FFE8F0FE'}};
+    const thin={style:'thin',color:{argb:'FFCBD5E1'}}, BOX={top:thin,left:thin,bottom:thin,right:thin};
+    function head(ws,row){ ws.getRow(row).eachCell(function(c){c.font={name:'Tahoma',size:10,bold:true,color:{argb:'FFFFFFFF'}};c.fill=HEAD;c.alignment={vertical:'middle',horizontal:'center',wrapText:true};c.border=BOX;}); ws.getRow(row).height=30; }
+    function body(ws,from,to,cols){ for(let r=from;r<=to;r++)for(let c=1;c<=cols;c++){const x=ws.getCell(r,c);x.font=x.font&&x.font.bold?x.font:F;x.border=BOX;} }
+    const stamp=nowStr();
+    const nI=items.length, nD=det.length;
+    const iLast=nI+3, dLast=nD+1;   // ต้นทุน: หัวตารางแถว 3, ข้อมูลเริ่มแถว 4
+
+    // 1) สรุปตามคลัง
+    const s1=wb.addWorksheet('สรุปทุนประกัน',{views:[{showGridLines:false}]});
+    s1.columns=[{width:16},{width:18},{width:18},{width:18},{width:20}];
+    s1.getCell('A1').value='สรุปมูลค่าสินค้าในคลังเพื่อทำทุนประกัน — ESL&TSC'; s1.getCell('A1').font={name:'Tahoma',size:14,bold:true};
+    s1.getCell('A2').value='ข้อมูลสต็อก ณ '+stamp+' · มูลค่า = จำนวนคงเหลือ × ต้นทุนต่อหน่วย (กรอกในชีต "ต้นทุน")'; s1.getCell('A2').font={name:'Tahoma',size:9,color:{argb:'FF64748B'}};
+    s1.getRow(4).values=['คลัง'].concat(INS_COS.map(function(c){return c+' (บาท)';})).concat(['รวม (บาท)']); head(s1,4);
+    WHN.forEach(function(w,i){
+      const r=5+i; s1.getCell(r,1).value=w;
+      INS_COS.forEach(function(co,j){ s1.getCell(r,2+j).value={formula:'SUMIFS(\'รายละเอียด\'!$L$2:$L$'+dLast+',\'รายละเอียด\'!$A$2:$A$'+dLast+',$A'+r+',\'รายละเอียด\'!$J$2:$J$'+dLast+',"'+co+'")'}; });
+      s1.getCell(r,5).value={formula:'SUM(B'+r+':D'+r+')'};
+    });
+    const rT=5+WHN.length; s1.getCell(rT,1).value='รวมทุกคลัง';
+    for(let c=2;c<=5;c++){const L=String.fromCharCode(64+c); s1.getCell(rT,c).value={formula:'SUM('+L+'5:'+L+(rT-1)+')'};}
+    body(s1,5,rT,5); for(let c=1;c<=5;c++){s1.getCell(rT,c).font=FB;s1.getCell(rT,c).fill=TOT;}
+    for(let r=5;r<=rT;r++)for(let c=2;c<=5;c++)s1.getCell(r,c).numFmt='#,##0.00';
+    s1.getCell(rT+2,1).value='ยังไม่ใส่ต้นทุน'; s1.getCell(rT+2,1).font=FB;
+    s1.getCell(rT+2,2).value={formula:'SUMPRODUCT((\'ต้นทุน\'!$A$4:$A$'+iLast+'<>"")*(\'ต้นทุน\'!$E$4:$E$'+iLast+'=""))'}; s1.getCell(rT+2,2).font={name:'Tahoma',size:10,bold:true,color:{argb:'FFDC2626'}};
+    s1.getCell(rT+2,3).value='รายการ (ถ้าไม่เป็น 0 มูลค่าจะต่ำกว่าจริง)'; s1.getCell(rT+2,3).font={name:'Tahoma',size:9,color:{argb:'FF64748B'}};
+    s1.getCell(rT+3,1).value='ชีตในไฟล์'; s1.getCell(rT+3,1).font=FB;
+    ['ต้นทุน — กรอกต้นทุนต่อหน่วย (ช่องเหลือง) และแก้บริษัทได้','ของในแต่ละคลัง — รายการสินค้าแยกคลัง พร้อมจำนวนและมูลค่า','รายละเอียด — ราย Lot/โซน จากโปรแกรม (ไม่ต้องแก้)'].forEach(function(t,i){s1.getCell(rT+3+i,2).value=t;s1.getCell(rT+3+i,2).font=F;});
+
+    // 2) ต้นทุน (ช่องกรอก)
+    const s2=wb.addWorksheet('ต้นทุน',{views:[{state:'frozen',ySplit:3}]});
+    s2.columns=[{width:18},{width:24},{width:8},{width:11},{width:15}].concat(WHN.map(function(){return{width:11};})).concat([{width:12},{width:18},{width:24},{width:4,hidden:true}]);
+    const cQ0=6, cSum=cQ0+WHN.length, cVal=cSum+1, cNote=cVal+1, cKey=cNote+1;
+    const L=function(c){return String.fromCharCode(64+c);};
+    s2.getCell('A1').value='ต้นทุนต่อหน่วย — กรอกช่องสีเหลือง (บาท/หน่วย) · แก้ช่องบริษัทได้ (ESL / TSC / อื่นๆ)'; s2.getCell('A1').font=FB;
+    s2.getCell('A2').value='ไม่ต้องแก้คอลัมน์อื่น ตัวเลขจำนวนดึงจากชีตรายละเอียด · ครั้งหน้าใช้ปุ่ม "นำเข้าต้นทุนจากไฟล์เดิม" ในโปรแกรม จะใส่ต้นทุนให้อัตโนมัติ'; s2.getCell('A2').font={name:'Tahoma',size:9,color:{argb:'FF64748B'}};
+    s2.getRow(3).values=['รหัสสินค้า','ชื่อสินค้า','หน่วย','บริษัท','ต้นทุน/หน่วย (บาท)'].concat(WHN).concat(['รวมจำนวน','มูลค่ารวม (บาท)','หมายเหตุ','key']); head(s2,3);
+    items.forEach(function(a,i){
+      const r=4+i;
+      s2.getCell(r,1).value=a.sku; s2.getCell(r,2).value=a.name; s2.getCell(r,3).value=a.unit;
+      s2.getCell(r,4).value=a.co; s2.getCell(r,4).fill=INPUT;
+      s2.getCell(r,4).dataValidation={type:'list',allowBlank:false,formulae:['"'+INS_COS.join(',')+'"']};
+      s2.getCell(r,5).value=a.cost; s2.getCell(r,5).fill=INPUT; s2.getCell(r,5).numFmt='#,##0.00';
+      WHN.forEach(function(w,j){ s2.getCell(r,cQ0+j).value={formula:'SUMIFS(\'รายละเอียด\'!$H$2:$H$'+dLast+',\'รายละเอียด\'!$M$2:$M$'+dLast+',$'+L(cKey)+r+',\'รายละเอียด\'!$A$2:$A$'+dLast+',"'+w+'")'}; s2.getCell(r,cQ0+j).numFmt='#,##0;-#,##0;"-"'; });
+      s2.getCell(r,cSum).value={formula:'SUM('+L(cQ0)+r+':'+L(cSum-1)+r+')'}; s2.getCell(r,cSum).numFmt='#,##0';
+      s2.getCell(r,cVal).value={formula:'IF($E'+r+'="","",'+L(cSum)+r+'*$E'+r+')'}; s2.getCell(r,cVal).numFmt='#,##0.00';
+      s2.getCell(r,cKey).value=a.key;
+    });
+    body(s2,4,iLast,cNote); for(let r=4;r<=iLast;r++){s2.getCell(r,4).fill=INPUT;s2.getCell(r,5).fill=INPUT;}
+    s2.autoFilter={from:{row:3,column:1},to:{row:iLast,column:cNote}};
+
+    // 3) ของในแต่ละคลัง
+    const s3=wb.addWorksheet('ของในแต่ละคลัง',{views:[{state:'frozen',ySplit:1}]});
+    s3.columns=[{width:11},{width:18},{width:24},{width:9},{width:11},{width:8},{width:14},{width:18}];
+    s3.getRow(1).values=['คลัง','รหัสสินค้า','ชื่อสินค้า','บริษัท','จำนวน','หน่วย','ต้นทุน/หน่วย','มูลค่า (บาท)']; head(s3,1);
+    let r3=2;
+    WHN.forEach(function(w){
+      const inWh=items.filter(function(a){return det.some(function(d){return d.wh===w&&d.key===a.key;});});
+      if(!inWh.length)return;
+      const r0=r3;
+      inWh.forEach(function(a){
+        const iRow=4+items.indexOf(a);
+        s3.getCell(r3,1).value=w; s3.getCell(r3,2).value=a.sku; s3.getCell(r3,3).value={formula:'IF(\'ต้นทุน\'!$B$'+iRow+'="","",\'ต้นทุน\'!$B$'+iRow+')'};
+        s3.getCell(r3,4).value={formula:'\'ต้นทุน\'!$D$'+iRow};
+        s3.getCell(r3,5).value={formula:'SUMIFS(\'รายละเอียด\'!$H$2:$H$'+dLast+',\'รายละเอียด\'!$M$2:$M$'+dLast+',"'+a.key.replace(/"/g,'""')+'",\'รายละเอียด\'!$A$2:$A$'+dLast+',"'+w+'")'}; s3.getCell(r3,5).numFmt='#,##0';
+        s3.getCell(r3,6).value=a.unit;
+        s3.getCell(r3,7).value={formula:'IF(\'ต้นทุน\'!$E$'+iRow+'="","",\'ต้นทุน\'!$E$'+iRow+')'}; s3.getCell(r3,7).numFmt='#,##0.00';
+        s3.getCell(r3,8).value={formula:'IF(G'+r3+'="","",E'+r3+'*G'+r3+')'}; s3.getCell(r3,8).numFmt='#,##0.00';
+        r3++;
+      });
+      body(s3,r0,r3-1,8);
+      s3.getCell(r3,1).value='รวม '+w; s3.getCell(r3,8).value={formula:'SUM(H'+r0+':H'+(r3-1)+')'}; s3.getCell(r3,8).numFmt='#,##0.00';
+      for(let c=1;c<=8;c++){const x=s3.getCell(r3,c);x.font=FB;x.fill=TOT;x.border=BOX;}
+      r3+=2;
+    });
+
+    // 4) รายละเอียด
+    const s4=wb.addWorksheet('รายละเอียด',{views:[{state:'frozen',ySplit:1}]});
+    s4.columns=[{width:11},{width:8},{width:16},{width:22},{width:16},{width:7},{width:11},{width:9},{width:7},{width:8},{width:13},{width:15},{width:4,hidden:true}];
+    s4.getRow(1).values=['คลัง','โซน','รหัสสินค้า','ชื่อสินค้า','Lot','เตา','วันที่รับ','จำนวน','หน่วย','บริษัท','ต้นทุน/หน่วย','มูลค่า (บาท)','key']; head(s4,1);
+    det.sort(function(a,b){return WHN.indexOf(a.wh)-WHN.indexOf(b.wh)||a.zone.localeCompare(b.zone)||a.sku.localeCompare(b.sku)||a.date.localeCompare(b.date);});
+    det.forEach(function(d,i){
+      const r=2+i;
+      s4.getRow(r).values=[d.wh,d.zone,d.sku,null,d.lot,d.fur,d.date,d.qty,d.unit];
+      s4.getCell(r,4).value={formula:'IFERROR(""&INDEX(\'ต้นทุน\'!$B$4:$B$'+iLast+',MATCH($M'+r+',\'ต้นทุน\'!$'+L(cKey)+'$4:$'+L(cKey)+'$'+iLast+',0)),"")'};
+      s4.getCell(r,10).value={formula:'IFERROR(INDEX(\'ต้นทุน\'!$D$4:$D$'+iLast+',MATCH($M'+r+',\'ต้นทุน\'!$'+L(cKey)+'$4:$'+L(cKey)+'$'+iLast+',0)),"อื่นๆ")'};
+      s4.getCell(r,11).value={formula:'IFERROR(INDEX(\'ต้นทุน\'!$E$4:$E$'+iLast+',MATCH($M'+r+',\'ต้นทุน\'!$'+L(cKey)+'$4:$'+L(cKey)+'$'+iLast+',0))*1,0)'}; s4.getCell(r,11).numFmt='#,##0.00';
+      s4.getCell(r,12).value={formula:'H'+r+'*K'+r}; s4.getCell(r,12).numFmt='#,##0.00';
+      s4.getCell(r,13).value=d.key;
+      s4.getCell(r,8).numFmt='#,##0';
+    });
+    body(s4,2,dLast,12);
+    s4.autoFilter={from:{row:1,column:1},to:{row:dLast,column:12}};
+
+    const buf=await wb.xlsx.writeBuffer();
+    const blob=new Blob([buf],{type:'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+    const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download='WMS_ทุนประกัน_'+todayStr()+'.xlsx'; a.click();
+    setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+    const noCost=items.filter(function(x){return x.cost==null;}).length;
+    insSetMsg('✅ ดาวน์โหลดแล้ว · '+items.length+' รหัส จาก '+nD+' รายการ'+(noCost?' · ยังไม่มีต้นทุน '+noCost+' รหัส (กรอกในชีต "ต้นทุน")':'')
+      +(vote?'':'<br>⚠ ดึงประวัติไม่ได้ บริษัทของสินค้าที่ไม่ใช่ CL จึงเป็น "อื่นๆ" ทั้งหมด แก้ในไฟล์ได้'));
+    window.__insLast={items:items,det:det};
+  }catch(err){
+    insSetMsg('❌ '+esc(err.message||String(err)));
+  }finally{ if(btn)btn.disabled=false; }
+}
+
+// นำเข้าต้นทุน/บริษัทจากไฟล์ที่กรอกแล้ว เพื่อใช้ครั้งถัดไป
+async function insImport(input){
+  const f=input.files&&input.files[0]; if(!f)return;
+  try{
+    insSetMsg('⏳ กำลังอ่านไฟล์...');
+    await loadScriptOnce(EXCELJS_URL);
+    const wb=new ExcelJS.Workbook(); await wb.xlsx.load(await f.arrayBuffer());
+    const ws=wb.getWorksheet('ต้นทุน'); if(!ws)throw new Error('ไม่พบชีต "ต้นทุน" ในไฟล์นี้');
+    const hdr=ws.getRow(3).values.map(function(v){return String(v||'').trim();});
+    const cKey=hdr.indexOf('key');
+    const saved=insSaved(); let n=0;
+    ws.eachRow(function(row,r){
+      if(r<4)return;
+      const sku=String(row.getCell(1).value||'').trim(); if(!sku)return;
+      const unit=String(row.getCell(3).value||'').trim();
+      let cost=row.getCell(5).value; if(cost&&typeof cost==='object')cost=cost.result;
+      const co=String(row.getCell(4).value||'').trim();
+      let name=row.getCell(2).value; if(name&&typeof name==='object')name=name.result||'';
+      const key=cKey>0?String(row.getCell(cKey).value||sku+'|'+unit):sku+'|'+unit;
+      saved[key]={co:INS_COS.indexOf(co)>=0?co:'อื่นๆ',cost:(cost===''||cost==null||isNaN(Number(cost)))?null:Number(cost),name:String(name||'')};
+      n++;
+    });
+    lsSet(INS_LS,JSON.stringify(saved));
+    insStatus(); insSetMsg('✅ นำเข้าต้นทุน/บริษัทแล้ว '+n+' รายการ ครั้งหน้ากดดาวน์โหลดจะใส่ให้อัตโนมัติ');
+  }catch(err){ insSetMsg('❌ '+esc(err.message||String(err))); }
+  input.value='';
+}
+
+
 // ── Stock Export helpers ──
 function initSkuFilter(){
   // สร้าง SKU list จาก STOCK ทั้งหมด แล้วเติมใน #expSku ถ้ามี element
@@ -2779,6 +3146,7 @@ document.getElementById('txSku').addEventListener('input',function(){
 });
 document.getElementById('quickSku').addEventListener('input',quickSearch);
 document.getElementById('stockSearch').addEventListener('input',renderStock);
+insStatus();
 document.querySelectorAll('.stk-view-btn').forEach(function(b){b.classList.toggle('active',b.dataset.v===STK_VIEW);});
 document.getElementById('stockZone').addEventListener('change',renderStock);
 document.getElementById('histSearch').addEventListener('input',function(){renderHist();});
