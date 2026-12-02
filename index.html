@@ -299,6 +299,24 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .snap-head{background:#1e3a5f;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:16px;font-weight:800}
 .snap-head small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:3px}
 
+/* ── ชิปสรุปช่วงโมล ── */
+.sm-chips{background:var(--bg2);border:1px solid var(--border);border-radius:var(--radius);padding:10px 12px;margin-bottom:10px}
+.sm-chips-h{font-size:15px;font-weight:800;margin-bottom:4px}
+.sm-chips-h span{font-size:11.5px;font-weight:400;color:var(--text3);margin-left:4px}
+.sm-chiprow{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 0;border-top:1px solid #f1f5f9}
+.sm-chiprow:first-of-type{border-top:0}
+.sm-chipsku{font-family:var(--mono);font-size:15px;font-weight:800;min-width:72px}
+.sm-chiptot{margin-left:auto;font-size:12px;color:var(--text3);white-space:nowrap}
+.sm-chip2{display:inline-flex;align-items:center;gap:5px;padding:5px 11px;border:1.5px solid var(--border2);border-radius:999px;background:var(--bg2);cursor:pointer;font-size:13px;-webkit-tap-highlight-color:transparent}
+.sm-chip2:hover{border-color:var(--accent);background:#eff6ff}
+.sm-chip2 b{font-weight:700}
+.sm-chip2 small{font-size:11px;color:var(--text3)}
+.sm-chip2 i{font-style:normal;font-family:var(--mono);font-weight:800}
+.sm-chip2.unk{border-style:dashed;border-color:#f59e0b;background:#fffbeb}
+.sm-chip2.unk b{color:#b45309}
+.sm-dot{display:inline-block;width:10px;height:10px;border-radius:50%;border:1px solid #94a3b8}
+.sm-dot.unk{border:1.5px dashed #b45309;background:transparent}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -1903,7 +1921,7 @@ const SM_COLORS=[
   ['ORANGE','ส้ม','2.21–2.40','#f97316'],['YELLOW','เหลือง','2.41–2.60','#facc15'],['PURPLE','ม่วง','2.61–2.99','#a855f7'],
   ['GREENL','เขียวอ่อน','3.00–3.10','#86efac'],['GREEN','เขียว','ไม่ระบุอ่อน/เข้ม','#22c55e'],['GREEND','เขียวเข้ม','3.11–3.20','#15803d'],
   ['PINK','ชมพู','3.21–3.30','#f472b6'],['WHITE','ขาว','3.31–3.50','#ffffff'],['BLUE','ฟ้า','ขาย','#60a5fa'],
-  ['H+','H+','','#94a3b8'],['','ไม่ระบุช่วงโมล','','']];
+  ['H+','H+','2.61–2.99','#94a3b8'],['','ไม่ระบุช่วงโมล','','']];
 const SM_FURS=['F#1','F#2','F#3','F#4',''];
 let SM_CUT=lsGet('wms_sm_cut','2611');
 let STK_FILTER=null;   // {sku,color,fur,isNew} จากการแตะตัวเลขในหน้าสรุป
@@ -1930,7 +1948,7 @@ function smMatchFilter(r){
   if(r.sku!==F.sku)return false;
   if(smColor(r.lot)!==F.color)return false;
   if(F.fur!==null&&smFur(r)!==F.fur)return false;
-  return smIsNew(r)===F.isNew;
+  return F.isNew===null||smIsNew(r)===F.isNew;
 }
 function smDrill(sku,color,fur,isNew){
   STK_FILTER={sku:sku,color:color,fur:fur,isNew:isNew};
@@ -1944,7 +1962,7 @@ function smFilterChip(){
   const F=STK_FILTER; if(!F)return'';
   const c=smColorLabel(F.color);
   return'<div class="sm-chip">🔎 '+esc(F.sku)+' · '+esc(c[1])+(F.fur===null?'':' · '+(F.fur||'ไม่ระบุเตา'))
-    +' · '+(F.isNew?'ตั้งแต่ '+smMonLabel(SM_CUT):'ก่อน '+smMonLabel(SM_CUT))
+    +' · '+(F.isNew===null?'ทุกเดือน':F.isNew?'ตั้งแต่ '+smMonLabel(SM_CUT):'ก่อน '+smMonLabel(SM_CUT))
     +' <button onclick="smClearFilter()">✕ ล้าง</button><div>เรียง Lot เก่าไปใหม่ เบิกจากบนลงล่าง</div></div>';
 }
 function smMonthOptions(items){
@@ -1983,7 +2001,7 @@ function stkRenderSummary(items){
   items.forEach(function(r){if(/^CL-/i.test(r.sku))(bySku[r.sku]=bySku[r.sku]||[]).push(r);});
   const skus=Object.keys(bySku).sort();
   if(!skus.length)return'<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่มีสต็อก CL ตามตัวกรองนี้</div></div>';
-  return'<div class="sm-ctl">สรุป CL ตามช่วงโมล × เตา · ของที่แยกแล้วเริ่มตั้งแต่เดือน <select onchange="smSetCut(this.value)">'+smMonthOptions(items)+'</select>'
+  return smChipPanel(bySku,skus)+'<div class="sm-ctl">สรุป CL ตามช่วงโมล × เตา · ของที่แยกแล้วเริ่มตั้งแต่เดือน <select onchange="smSetCut(this.value)">'+smMonthOptions(items)+'</select>'
     +'<div>เดือนดูจาก Lot (เช่น 2611ORANGE) ถ้า Lot ไม่มีเดือนใช้วันที่รับ · ตัวเลขเล็กคือเดือนที่เก่าสุดในช่อง · แตะตัวเลขเพื่อดูว่าอยู่โซนไหน</div></div>'
   +skus.map(function(sku){
     const rows=bySku[sku], unit=rows[0].unit;
@@ -2000,6 +2018,34 @@ function stkRenderSummary(items){
   }).join('');
 }
 
+
+// แผงชิป "สรุปตามช่วงโมล" (รวมทุกเดือน ทุกเตา) — แตะชิปเพื่อดูรายการ ; ไม่ระบุช่วง/ไม่ระบุเตา แตะได้เหมือนกัน
+function smChipPanel(bySku,skus){
+  const q=function(s){return"'"+String(s).replace(/'/g,"\\'")+"'";};
+  let h='<div class="sm-chips"><div class="sm-chips-h">สรุปตามช่วงโมล <span>รวมทุกเดือน ทุกเตา · แตะชิปเพื่อดูว่าอยู่ไหน</span></div>';
+  skus.forEach(function(sku){
+    const rows=bySku[sku], unit=rows[0].unit, total=rows.reduce(function(a,r){return a+r.qty;},0);
+    const byFur=/3\.2C$/i.test(sku);   // CL-3.2C ไม่แยกช่วงโมล → แยกตามเตาแทน
+    const g={};
+    rows.forEach(function(r){const k=byFur?smFur(r):smColor(r.lot); g[k]=(g[k]||0)+r.qty;});
+    let chips='';
+    if(byFur){
+      SM_FURS.forEach(function(f){ if(!g[f])return;
+        chips+=f?'<span class="sm-chip2" onclick="smDrill('+q(sku)+','+q('')+','+q(f)+',null)">🔥<b>'+f+'</b><i>'+g[f].toLocaleString()+'</i></span>'
+                :'<span class="sm-chip2 unk" onclick="smDrill('+q(sku)+','+q('')+','+q('')+',null)"><span class="sm-dot unk"></span><b>ไม่ระบุเตา</b><i>'+g[f].toLocaleString()+'</i></span>';
+      });
+    }else{
+      SM_COLORS.forEach(function(c){ if(!g[c[0]])return;
+        const unk=!c[0];
+        chips+='<span class="sm-chip2'+(unk?' unk':'')+'" onclick="smDrill('+q(sku)+','+q(c[0])+',null,null)">'
+          +'<span class="sm-dot'+(unk?' unk':'')+'" style="'+(unk?'':'background:'+c[3])+'"></span><b>'+(unk?'ไม่ระบุช่วง':c[1])+'</b>'
+          +(c[2]&&!unk?'<small>'+c[2]+'</small>':'')+'<i>'+g[c[0]].toLocaleString()+'</i></span>';
+      });
+    }
+    h+='<div class="sm-chiprow"><span class="sm-chipsku">'+esc(sku)+'</span>'+chips+'<span class="sm-chiptot">รวม '+total.toLocaleString()+' '+esc(unit)+'</span></div>';
+  });
+  return h+'</div>';
+}
 // ── Stock (v35: มุมมองแยก คลัง → โซน → Lot แบบกดขยาย) ──
 let STK_VIEW=lsGet('wms_stk_view','sku');
 const STK_OPEN=new Set();
