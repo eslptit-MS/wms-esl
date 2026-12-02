@@ -294,6 +294,11 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .ins-st{font-size:12px;color:var(--text3);margin-top:6px;text-align:center}
 .ins-msg{font-size:13.5px;margin-top:6px;color:var(--text)}
 
+.snap-btn{background:#0f172a!important;color:#fff!important;border-color:#0f172a!important}
+.snap-box{position:fixed;left:-10000px;top:0;width:440px;padding:12px;background:var(--bg);font-family:var(--font)}
+.snap-head{background:#1e3a5f;color:#fff;border-radius:10px;padding:10px 12px;margin-bottom:10px;font-size:16px;font-weight:800}
+.snap-head small{display:block;font-size:11.5px;font-weight:500;opacity:.85;margin-top:3px}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -2071,8 +2076,9 @@ function renderStock(){
   }
   const tb=document.getElementById('stockTools');
   if(!items.length){if(tb)tb.innerHTML=smFilterChip();el.innerHTML='<div class="empty"><div class="empty-icon">📭</div><div class="empty-text">ไม่พบข้อมูล Stock</div></div>';return;}
-  const tools=STK_VIEW==='sum'?'':smFilterChip()+'<div class="sk-tools"><span>'+(STK_VIEW==='sku'?'แตะชื่อสินค้าเพื่อดูแยกคลัง/โซน/Lot':'แตะโซนเพื่อดูของในโซน')+'</span>'
-    +'<span><button onclick="stkExpandAll(true)">ขยายทั้งหมด</button><button onclick="stkExpandAll(false)">ย่อ</button></span></div>';
+  const snap='<button class="snap-btn" onclick="stkSnapshot()">📷 บันทึกเป็นภาพ</button>';
+  const tools=STK_VIEW==='sum'?'<div class="sk-tools"><span></span><span>'+snap+'</span></div>':smFilterChip()+'<div class="sk-tools"><span>'+(STK_VIEW==='sku'?'แตะชื่อสินค้าเพื่อดูแยกคลัง/โซน/Lot':'แตะโซนเพื่อดูของในโซน')+'</span>'
+    +'<span>'+snap+'<button onclick="stkExpandAll(true)">ขยาย</button><button onclick="stkExpandAll(false)">ย่อ</button></span></div>';
   if(tb)tb.innerHTML=sum+tools; else el.innerHTML=sum+tools;
   el.innerHTML=(tb?'':el.innerHTML)+(STK_VIEW==='sum'?stkRenderSummary(items):STK_VIEW==='zone'?stkRenderByZone(items,res.filtered):stkRenderBySku(items,res.filtered));
 }
@@ -2176,6 +2182,47 @@ function stkRenderByZone(items,filtered){
   }).join('');
 }
 
+
+// ── บันทึกหน้า Stock เป็นภาพยาว (มือถือที่แคปจอแบบเลื่อนไม่ได้) ──
+const H2C_URL='https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js';
+function loadH2C(){
+  return new Promise(function(ok,bad){
+    if(window.html2canvas)return ok();
+    const s=document.createElement('script'); s.src=H2C_URL; s.onload=function(){ok();}; s.onerror=function(){bad(new Error('โหลดตัวบันทึกภาพไม่ได้ (ต้องต่ออินเทอร์เน็ต)'));};
+    document.head.appendChild(s);
+  });
+}
+async function stkSnapshot(){
+  const btns=document.querySelectorAll('.snap-btn'); btns.forEach(function(b){b.disabled=true;b.textContent='⏳ กำลังสร้างภาพ...';});
+  let box=null;
+  try{
+    await loadH2C();
+    const viewName={sku:'ตามสินค้า',zone:'ตามโซน',sum:'สรุปโมล/เตา'}[STK_VIEW]||'';
+    const q=(document.getElementById('stockSearch').value||'').trim(), zf=document.getElementById('stockZone').value;
+    const filt=[stockFilterWH?whName(stockFilterWH):'ทุกคลัง', zf?('Zone '+zf):'', q?('ค้นหา "'+q+'"'):'',
+      STK_FILTER?(STK_FILTER.sku+' · '+smColorLabel(STK_FILTER.color)[1]+(STK_FILTER.fur===null?'':' · '+(STK_FILTER.fur||'ไม่ระบุเตา'))):'',
+      STK_VIEW==='sum'?('แยกแล้วตั้งแต่ '+smMonLabel(SM_CUT)):''].filter(Boolean).join(' · ');
+    box=document.createElement('div');
+    box.className='snap-box';
+    box.innerHTML='<div class="snap-head"><div>📦 Stock คลังสินค้า ESL&amp;TSC — '+esc(viewName)+'</div><small>ข้อมูล ณ '+esc(nowStr())+' · '+esc(filt)+'</small></div>';
+    const list=document.getElementById('stockList').cloneNode(true); list.removeAttribute('id');
+    list.querySelectorAll('select').forEach(function(sel,i){ const src=document.querySelectorAll('#stockList select')[i]; const sp=document.createElement('b'); sp.textContent=src&&src.selectedOptions[0]?src.selectedOptions[0].text:''; sel.replaceWith(sp); });
+    box.appendChild(list);
+    document.body.appendChild(box);
+    const h=box.scrollHeight, scale=Math.max(1,Math.min(2,14000/h));
+    const canvas=await html2canvas(box,{scale:scale,backgroundColor:'#f8fafc',useCORS:true,logging:false,windowWidth:box.scrollWidth});
+    const blob=await new Promise(function(ok){canvas.toBlob(ok,'image/png');});
+    const name='WMS_Stock_'+(STK_VIEW||'')+'_'+todayStr()+'.png';
+    const file=new File([blob],name,{type:'image/png'});
+    if(navigator.canShare&&navigator.canShare({files:[file]})){
+      try{ await navigator.share({files:[file],title:'Stock คลังสินค้า'}); }catch(e){ if(e&&e.name!=='AbortError')throw e; }
+    }else{
+      const a=document.createElement('a'); a.href=URL.createObjectURL(blob); a.download=name; a.click(); setTimeout(function(){URL.revokeObjectURL(a.href);},5000);
+    }
+    showToast('สร้างภาพแล้ว',true);
+  }catch(err){ showToast('บันทึกภาพไม่สำเร็จ: '+(err.message||err),false); }
+  finally{ if(box)box.remove(); document.querySelectorAll('.snap-btn').forEach(function(b){b.disabled=false;b.textContent='📷 บันทึกเป็นภาพ';}); }
+}
 // ── History ──
 // (renderHist ใหม่อยู่ในบล็อก v34 ด้านบน)
 
