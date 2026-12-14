@@ -861,7 +861,10 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
       <div class="fg"><label>ไปโซน <span class="req">*</span></label><select id="mvZone"></select></div>
     </div>
     <div class="fg"><label>จำนวนที่ย้าย <span class="req">*</span> <span id="mvMax" style="color:var(--text3);font-weight:500"></span></label>
-      <input type="number" id="mvQty" min="1" inputmode="numeric"></div>
+      <input type="number" id="mvQty" min="1" inputmode="numeric" oninput="mvLotsHint()"></div>
+    <div class="fg" id="mvLotsBox"><label>Lot จริงที่ย้าย</label><input id="mvLots" placeholder="เช่น /027 10">
+      <div id="mvLotsHint" style="display:none;font-size:12.5px;color:#b45309;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:6px 9px;margin-top:5px">
+        ⚠ ย้ายไม่ครบจำนวน — แก้ให้เหลือเฉพาะ Lot จริงที่ย้ายไป<br><span style="color:var(--text3)">ของเดิม: <span id="mvLotsOrig"></span></span></div></div>
     <div class="fg"><label>ผู้ควบคุม <span class="req">*</span></label><input id="mvUser" placeholder="ชื่อ-นามสกุล / รหัสพนักงาน"></div>
     <div class="fg"><label>หมายเหตุ</label><input id="mvNote" placeholder="optional"></div>
     <div class="btn-row"><button class="btn btn-in" onclick="confirmMove()">ย้าย</button>
@@ -955,6 +958,7 @@ function col(p){
   if(p<80)return{bg:'#fffbeb',bar:'#d97706',txt:'#78350f',bd:'#fde68a'};
   return{bg:'#fef2f2',bar:'#dc2626',txt:'#7f1d1d',bd:'#fca5a5'};
 }
+function beShort(d){const m=String(d||'').match(/^(\d{4})-(\d{2})-(\d{2})/);return m?(+m[3])+'/'+(+m[2])+'/'+String(+m[1]+543).slice(-2):d;}
 function todayStr(){const n=new Date();return`${n.getFullYear()}-${String(n.getMonth()+1).padStart(2,'0')}-${String(n.getDate()).padStart(2,'0')}`;}
 function nowStr(){const n=new Date();return`${todayStr()} ${String(n.getHours()).padStart(2,'0')}:${String(n.getMinutes()).padStart(2,'0')}`;}
 function whName(wh){return wh==='78'?'คลัง 7-8':wh==='910'?'คลัง 9-10':'คลัง 6';}
@@ -1374,9 +1378,19 @@ function openMove(wh,zone,idx){
     document.getElementById('mvMax').textContent='(สูงสุด '+r.qty.toLocaleString()+')';
     document.getElementById('mvUser').value=lsGet(USER_KEY,'');
     document.getElementById('mvNote').value='';
+    const lp=moveLotPart(r.note);
+    document.getElementById('mvLots').value=lp;
+    document.getElementById('mvLotsOrig').textContent=lp;
+    mvLotsHint();
     document.getElementById('moveOverlay').classList.add('show');
     document.getElementById('moveSheet').classList.add('show');
   });
+}
+function mvLotsHint(){
+  const s=MOVE_SRC; if(!s)return;
+  const q=parseFloat(document.getElementById('mvQty').value)||0;
+  const partial=!!moveLotPart(s.note)&&q>0&&q<s.max;
+  document.getElementById('mvLotsHint').style.display=partial?'block':'none';
 }
 function mvFillZones(){
   const wh=document.getElementById('mvWH').value;
@@ -1396,6 +1410,7 @@ function confirmMove(){
   const qty=parseFloat(document.getElementById('mvQty').value)||0;
   const user=(document.getElementById('mvUser').value||'').trim();
   const extra=(document.getElementById('mvNote').value||'').trim();
+  const lots=(document.getElementById('mvLots').value||'').trim();
   if(!dz){showToast('กรุณาเลือกโซนปลายทาง',false);return;}
   if(qty<=0){showToast('กรุณาระบุจำนวนที่ย้าย',false);return;}
   if(qty>s.max){showToast('ย้ายได้ไม่เกิน '+s.max.toLocaleString()+' '+s.unit,false);return;}
@@ -1410,9 +1425,9 @@ function confirmMove(){
   const base={key:WMS_KEY,sku:s.sku,lot:s.lot,qty:qty,unit:s.unit,time:time,user:user,furnace:s.furnace};
   const inId='WMS-'+batch+'-0', outId='WMS-'+batch+'-1';
   const txIn=Object.assign({},base,{type:'in',wh:dwh,zone:dz,date:s.date||today,sender:'ย้ายจาก '+srcTxt,
-    note:'ย้ายมาจาก '+srcTxt+' (ย้ายเมื่อ '+today+')'+(extra?' | '+extra:'')+(s.note?' | หมายเหตุเดิม: '+s.note:''),txId:inId,idemKey:inId});
+    note:(lots?lots+' | ':'')+'ย้ายมาจาก '+srcTxt+' (ย้ายเมื่อ '+beShort(today)+')'+(extra?' | '+extra:''),txId:inId,idemKey:inId});
   const txOut=Object.assign({},base,{type:'out',wh:s.wh,zone:s.zone,date:today,sender:'ย้ายไป '+dstTxt,
-    note:'ย้ายไป '+dstTxt+(extra?' | '+extra:''),txId:outId,idemKey:outId});
+    note:(lots?lots+' | ':'')+'ย้ายไป '+dstTxt+(extra?' | '+extra:''),txId:outId,idemKey:outId});
   lsSet(USER_KEY,user);
   closeMove();closeSheet();
   enqueueTxs([
@@ -1883,9 +1898,15 @@ function lotNorm(s){
 }
 function lotYYMM(lot){const m=String(lot||'').match(/(?:^|\D)(2[3-9](?:0[1-9]|1[0-2]))(?!\d)/);return m?m[1]:'';}
 // แยก Lot จริงจากหมายเหตุ: strong = มีเครื่องหมายชัด (/034, 2611/034, 034=) ; weak = ตัวเลข 1-3 หลักทุกตัว
+// ตัดข้อความการย้าย ("ย้ายมาจาก ... (ย้ายเมื่อ ...)", "ย้ายไป ...") ออก เหลือเฉพาะ Lot จริง
+function moveLotPart(note){
+  return String(note||'').split('|').map(function(x){return x.trim();})
+    .filter(function(x){return x&&x.indexOf('ย้าย')!==0;})
+    .map(function(x){return x.replace(/^หมายเหตุเดิม\s*:\s*/,'');}).join(' | ');
+}
 function lotSeqsFromNote(note,itemYYMM){
   // อ่านตามลำดับ: ถ้าเจอ 2603/110 ตัวเลขถัดไป (/112, 114=) ถือเป็นเดือน 2603 ด้วย
-  const n=String(note||''), strong=[], weak=[];
+  const n=moveLotPart(note), strong=[], weak=[];
   let cur=itemYYMM, m;
   const re=/(\d{4})\s*\/\s*(\d{1,3})(?!\d)|(?:^|[^\d])\/\s*(\d{1,3})(?!\d)|(?:^|\s)(\d{2,3})\s*=/g;
   while((m=re.exec(n))){
