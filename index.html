@@ -334,6 +334,63 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .snap-box.wide .sm-chiprow{gap:8px}
 .snap-box.wide .sm-t{font-size:14px}
 
+/* ── ตรวจนับ ── */
+.cnt-card{background:var(--bg2);border:1.5px solid var(--border);border-radius:var(--radius);padding:12px;margin-bottom:10px}
+.cnt-row{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.cnt-row label{width:62px;font-weight:700;font-size:14px;color:var(--text2)}
+.cnt-row select,.cnt-row input{flex:1;font-family:var(--font);font-size:16px;padding:9px 10px;border:1.5px solid var(--border2);border-radius:9px;background:var(--bg2)}
+.cnt-hint{font-size:12px;color:var(--text3);margin-top:4px}
+.cnt-warn{font-size:13px;color:#92400e;background:#fffbeb;border:1px solid #fde68a;border-radius:9px;padding:7px 10px;margin-top:8px}
+.cnt-warn button{margin-left:6px;border:1px solid #f59e0b;background:#fff;border-radius:7px;padding:2px 8px;font-family:var(--font);font-weight:700;color:#92400e}
+.cnt-whs{display:flex;gap:6px;margin:0 0 10px}
+.cnt-whs button{flex:1;padding:10px;border:1.5px solid var(--border2);background:var(--bg2);border-radius:10px;font-family:var(--font);font-size:15px;font-weight:700;color:var(--text2)}
+.cnt-whs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
+.cnt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
+.cnt-z{border:1.5px solid var(--border2);background:var(--bg2);border-radius:11px;padding:10px 4px;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:68px}
+.cnt-z b{font-size:20px;font-family:var(--mono)}
+.cnt-z small{font-size:10.5px;color:var(--text3);line-height:1.2;text-align:center;word-break:break-word}
+.cnt-z.ok{background:#dcfce7;border-color:#22c55e}.cnt-z.ok small{color:#166534}
+.cnt-z.dbl{background:#dbeafe;border-color:#3b82f6}.cnt-z.dbl small{color:#1e3a8a}
+.cnt-z.pend{background:#fef9c3;border-color:#eab308}
+.cnt-prog{text-align:center;font-size:13px;color:var(--text2);margin:10px 0}
+.cnt-admin-btn{width:100%;background:#334155;color:#fff;border-color:#334155;padding:12px;font-weight:700;margin-bottom:10px}
+.cnt-item{border:1.5px solid var(--border);border-radius:12px;padding:10px;margin-bottom:9px;background:var(--bg2)}
+.cnt-item.none{opacity:.6;background:var(--bg3)}
+.cnt-ih{margin-bottom:7px}.cnt-lot{font-family:var(--mono)}
+.cnt-new{font-size:11px;background:#fef3c7;color:#92400e;border-radius:5px;padding:1px 6px;font-weight:700}
+.cnt-x{float:right;border:0;background:none;font-size:16px;color:var(--text3)}
+.cnt-modes,.cnt-lay{display:flex;gap:5px;align-items:center;margin-bottom:7px;flex-wrap:wrap}
+.cnt-modes button,.cnt-lay button{border:1.5px solid var(--border2);background:var(--bg2);border-radius:8px;padding:6px 10px;font-family:var(--font);font-size:13px;font-weight:700;color:var(--text2)}
+.cnt-modes button.on,.cnt-lay button.on{background:#eff6ff;border-color:var(--accent);color:var(--accent)}
+.cnt-lay label{font-size:13px;margin-left:auto}.cnt-lay input{width:52px;padding:5px;font-size:15px;border:1.5px solid var(--border2);border-radius:7px;text-align:center}
+.cnt-calc{display:flex;align-items:flex-end;gap:8px;flex-wrap:wrap}
+.cnt-calc label{display:flex;flex-direction:column;font-size:12px;color:var(--text3);font-weight:600}
+.cnt-calc input{width:86px;font-size:22px;font-weight:800;font-family:var(--mono);text-align:center;padding:8px;border:2px solid var(--border2);border-radius:10px}
+.cnt-calc span{font-size:18px;font-weight:700;padding-bottom:12px;color:var(--text2)}
+.cnt-chk{display:flex;align-items:center;gap:6px;font-size:13px;color:var(--text2);margin-top:7px}
+.cnt-chk input{width:18px;height:18px}
+.cnt-foot{display:flex;justify-content:space-between;align-items:center;border-top:1px dashed var(--border);margin-top:8px;padding-top:6px;font-size:14px}
+.cnt-foot b{font-size:18px;font-family:var(--mono)}
+.cnt-need{color:#b45309;font-weight:700}
+.cnt-add{border:1.5px dashed var(--border2);border-radius:12px;padding:10px;margin-bottom:10px;font-size:14px}
+.cnt-add .grid2{margin-top:7px}.cnt-add input,.cnt-add select{width:100%;font-family:var(--font);font-size:15px;padding:8px;border:1.5px solid var(--border2);border-radius:8px}
+.cnt-sheet-foot{display:flex;gap:8px;align-items:center;padding:10px 16px;border-top:1px solid var(--border)}
+.cnt-sheet-foot span{flex:1;font-size:12px;line-height:1.3;color:var(--text2)}
+.cnt-sheet-foot .btn{flex:none;padding:12px 16px}
+.cnt-rh{font-size:16px;font-weight:800;margin-bottom:8px}
+.cnt-sum{font-size:13.5px;margin:4px 0 10px;color:var(--text2)}
+.cnt-rz{margin-bottom:12px}.cnt-rzh{font-weight:800;font-size:15px;margin-bottom:4px}.cnt-rzh small{font-weight:500;color:var(--text3)}
+.cnt-t{width:100%;border-collapse:collapse;font-size:13px}
+.cnt-t th{background:var(--bg3);padding:5px;font-weight:700;color:var(--text2)}.cnt-t th.l,.cnt-t td.l{text-align:left}
+.cnt-t td{padding:6px 5px;border-bottom:1px solid var(--border);text-align:center;font-family:var(--mono)}
+.cnt-t td.l{font-family:var(--font)}
+.cnt-t tr.ok td{background:#f0fdf4}.cnt-t tr.bad td{background:#fef2f2}.cnt-t tr.done td{background:var(--bg3);color:var(--text3)}
+.cnt-t td.diff{color:#dc2626;font-weight:800}
+.cnt-t select{font-size:14px;padding:3px}.cnt-t input{width:18px;height:18px}
+.cnt-done{font-family:var(--font)!important;font-size:12px}
+.cnt-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:8px}
+.cnt-acts input{flex:1;min-width:120px;font-family:var(--font);font-size:15px;padding:8px;border:1.5px solid var(--border2);border-radius:8px}
+
 /* ── HISTORY ── */
 .hist-card { background: var(--bg2); border: 1.5px solid var(--border); border-radius: var(--radius); margin-bottom: 8px; padding: 12px 14px; box-shadow: 0 1px 3px rgba(0,0,0,.04); }
 .hist-top { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 8px; }
@@ -721,6 +778,11 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
       <div id="histList"></div>
     </div>
 
+    <!-- ตรวจนับ -->
+    <div class="page" id="page-count">
+      <div id="cntBody"></div>
+    </div>
+
   </div><!-- /body -->
 
   <!-- BOTTOM NAV -->
@@ -740,10 +802,25 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
     <button class="nav-btn" onclick="showHistWithPin(this)">
       <span class="nav-icon">🕘</span>ประวัติ
     </button>
+    <button class="nav-btn" onclick="showCountWithPin(this)">
+      <span class="nav-icon">🔢</span>นับ
+    </button>
     <button class="nav-btn" onclick="showPage('export',this)">
       <span class="nav-icon">📄</span>Export
     </button>
   </div>
+</div>
+
+<!-- COUNT SHEET -->
+<div class="sheet-overlay" id="cntOverlay" style="z-index:110" onclick="cntClose()"></div>
+<div class="tank-tx-sheet" id="cntSheet" style="z-index:111;max-height:92dvh">
+  <div class="sheet-handle"></div>
+  <div class="sheet-head"><div class="sheet-zone-name" style="font-size:20px" id="cntSheetTitle">นับ</div>
+    <div class="sheet-meta">กรอกสิ่งที่เห็นจริง ระบบจะเทียบยอดให้ Admin ภายหลัง</div></div>
+  <div class="sheet-body" id="cntItems" style="overflow-y:auto;flex:1"></div>
+  <div class="cnt-sheet-foot"><span id="cntFoot"></span>
+    <button class="btn" style="background:var(--bg3);color:var(--text2)" onclick="cntClose()">พักไว้</button>
+    <button class="btn btn-in" onclick="cntSubmit()">ส่งผลนับ</button></div>
 </div>
 
 <!-- ZONE DETAIL SHEET -->
@@ -1886,12 +1963,13 @@ function quickSearch(){
 // ── v35: ค้นหา Lot แบบหยาบ — ใช้ร่วมกันทั้งหน้า Stock และหน้ารายงาน ──
 // รองรับ: Lot ที่เราตั้ง (2611ORANGE, 3.2/4-2611, ส้ม 2611, orange), Lot จริง (2611/034, 2611-34, 261134, /034, 34)
 //         และค่าโมล (เช่น 3.25 → ชมพู) — Lot จริงอ่านจากหมายเหตุตอนรับ (/034 8 ...)
-const LOT_TH_COLOR=[['เขียวเข้ม','GREEND'],['เขียวอ่อน','GREENL'],['เขียว','GREEN'],['ส้ม','ORANGE'],['เหลือง','YELLOW'],['ม่วง','PURPLE'],['ชมพู','PINK'],['ขาว','WHITE'],['ฟ้า','BLUE']];
-const LOT_MOLE=[[2.21,2.40,'ORANGE'],[2.41,2.60,'YELLOW'],[2.61,2.99,'PURPLE'],[3.00,3.10,'GREENL'],[3.11,3.20,'GREEND'],[3.21,3.30,'PINK'],[3.31,3.50,'WHITE']];
+const LOT_TH_COLOR=[['เขียวเข้ม','GREEND'],['เขียวอ่อน','GREENL'],['เขียว','GREEN'],['ส้ม','ORANGE'],['เหลือง','YELLOW'],['ม่วง','PURPLE'],['เทา','GRAY'],['ชมพู','PINK'],['ขาว','WHITE'],['ฟ้า','BLUE']];
+const LOT_MOLE=[[2.21,2.40,'ORANGE'],[2.41,2.60,'YELLOW'],[2.61,2.99,'PURPLE'],[2.80,2.99,'GRAY'],[3.00,3.10,'GREENL'],[3.11,3.20,'GREEND'],[3.21,3.30,'PINK'],[3.31,3.50,'WHITE']];
 function lotNorm(s){
   s=String(s||'').toUpperCase();
   LOT_TH_COLOR.forEach(function(p){s=s.split(p[0]).join(p[1]);});
   s=s.replace(/[\s\-_#]/g,'');
+  s=s.replace(/GREY/g,'GRAY');
   s=s.replace(/DARKGREEN|GREENDARK|GREEND(ARK)?/g,'GREEND').replace(/LIGHTGREEN|GREENLIGHT|GREENL(IGHT)?/g,'GREENL');
   s=s.replace(/เตา(\d)/g,'F$1');
   return s;
@@ -1925,7 +2003,7 @@ function lotQuery(q){
   if((m=q.match(/^(2[3-9](?:0[1-9]|1[0-2]))\s*[\/\-\s.]\s*(\d{1,3})$/)))Q.real={yymm:m[1],seq:+m[2]};
   else if((m=q.match(/^(2[3-9](?:0[1-9]|1[0-2]))(\d{2,3})$/)))Q.real={yymm:m[1],seq:+m[2]};
   else if((m=q.match(/^\/?\s*(\d{1,3})$/)))Q.real={yymm:'',seq:+m[1]};
-  if((m=q.match(/^([23]\.\d{2})$/))){const v=+m[1];LOT_MOLE.forEach(function(r){if(v>=r[0]&&v<=r[1])Q.color=r[2];});}
+  if((m=q.match(/^([23]\.\d{2})$/))){const v=+m[1];Q.colors=[];LOT_MOLE.forEach(function(r){if(v>=r[0]&&v<=r[1])Q.colors.push(r[2]);});Q.color=Q.colors.join('/');}
   return Q;
 }
 // คืน {lv:2 ตรง | 1 ใกล้เคียง | 0 ไม่ตรง, why:'ข้อความอธิบาย'}
@@ -1933,7 +2011,8 @@ function lotMatch(Q,it){
   if(!Q)return{lv:2,why:''};
   const hay=lotNorm(it.sku)+'|'+lotNorm(it.lot)+'|'+lotNorm(it.furnace);
   if(Q.tokens.length&&Q.tokens.every(function(t){return hay.indexOf(t)>=0;}))return{lv:2,why:''};
-  if(Q.color&&lotNorm(it.lot).indexOf(Q.color)>=0)return{lv:2,why:'โมล '+Q.raw+' = '+Q.color};
+  if(Q.colors&&Q.colors.length){const ln=lotNorm(it.lot);const hit=Q.colors.filter(function(c){return ln.indexOf(c)>=0;})[0];
+    if(hit)return{lv:2,why:'โมล '+Q.raw+' = '+hit+(hit==='PURPLE'&&Q.raw>='2.80'?' (ป้ายม่วงเก่า 2.61–2.99)':'')};}
   if(Q.real){
     let yy=lotYYMM(it.lot); const s=lotSeqsFromNote(it.note,yy), want=Q.real; if(!yy&&s.noteYYMM)yy=s.noteYYMM;
     const label=(want.yymm||yy||'????')+'/'+String(want.seq).padStart(3,'0');
@@ -1956,7 +2035,7 @@ function lotWhyHtml(r){
 
 // ── v35: มุมมอง "สรุป" — รหัส × ช่วงโมล × เตา แยกของใหม่ (ตั้งแต่เดือนที่กำหนด) กับของเก่า ──
 const SM_COLORS=[
-  ['ORANGE','ส้ม','2.21–2.40','#f97316'],['YELLOW','เหลือง','2.41–2.60','#facc15'],['PURPLE','ม่วง','2.61–2.99','#a855f7'],
+  ['ORANGE','ส้ม','2.21–2.40','#f97316'],['YELLOW','เหลือง','2.41–2.60','#facc15'],['PURPLE','ม่วง','2.61–2.79 (ป้ายเก่า 2.61–2.99)','#a855f7'],['GRAY','เทา','2.80–2.99','#9ca3af'],
   ['GREENL','เขียวอ่อน','3.00–3.10','#86efac'],['GREEN','เขียว','ไม่ระบุอ่อน/เข้ม','#22c55e'],['GREEND','เขียวเข้ม','3.11–3.20','#15803d'],
   ['PINK','ชมพู','3.21–3.30','#f472b6'],['WHITE','ขาว','3.31–3.50','#ffffff'],['BLUE','ฟ้า','ขาย','#60a5fa'],
   ['H+','H+','2.61–2.99','#94a3b8'],['','ไม่ระบุช่วงโมล','','']];
@@ -1965,7 +2044,7 @@ let SM_CUT=lsGet('wms_sm_cut','2611');
 let STK_FILTER=null;   // {sku,color,fur,isNew} จากการแตะตัวเลขในหน้าสรุป
 function smColor(lot){
   const n=lotNorm(lot);
-  for(const c of ['GREEND','GREENL','ORANGE','YELLOW','PURPLE','PINK','WHITE','BLUE']) if(n.indexOf(c)>=0)return c;
+  for(const c of ['GREEND','GREENL','ORANGE','YELLOW','PURPLE','GRAY','PINK','WHITE','BLUE']) if(n.indexOf(c)>=0)return c;
   if(n.indexOf('GREEN')>=0)return'GREEN';
   if(n.indexOf('H+')>=0)return'H+';
   return'';
@@ -2667,6 +2746,7 @@ function showPage(name,btn){
   if(name==='export'){syncExpWH();initExportDates();initSkuFilter();document.getElementById('exportPreviewArea').innerHTML='';}
   if(name==='history')loadRecent();
   if(name==='tank')renderTankPage();
+  if(name==='count')cntInit();
 }
 
 // ── EXPORT ──────────────────────────────────────────────────────────────────
@@ -3003,6 +3083,376 @@ async function insImport(input){
   input.value='';
 }
 
+
+// ══════════════════════════════════════════════════════════════════════════
+// v36: ตรวจนับสต็อก — นับแบบไม่เห็นยอดระบบ, หลายคนแบ่งโซน/นับซ้ำ, Admin อนุมัติปรับยอด
+// ══════════════════════════════════════════════════════════════════════════
+const CNT_Q_KEY='wms_cnt_queue_v1', CNT_SESSION_KEY='wms_cnt_session';
+let CNT={session:lsGet(CNT_SESSION_KEY,''),sessions:[],subs:[],wh:'78',zone:'',items:[],statusOk:false,adminPin:'',results:null,resWh:''};
+try{CNT.adminPin=sessionStorage.getItem('wms_cnt_admin')||'';}catch(e){}
+
+function showCountWithPin(btn){requirePin(function(){showPage('count',btn);});}
+function cntDefaultSession(){const d=new Date();return 'นับ '+d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()+543).slice(-2);}
+function cntPost(body,ms){
+  return fetchWithTimeout(WORKER_URL,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(Object.assign({key:WMS_KEY},body))},ms||60000)
+    .then(function(r){return r.json();});
+}
+
+// ── คิวส่งผลนับ (เก็บในเครื่องก่อน ส่งเมื่อมีสัญญาณ) ──
+function cntQueue(){try{return JSON.parse(lsGet(CNT_Q_KEY,'[]'))||[];}catch(e){return[];}}
+function cntQueueSet(q){lsSet(CNT_Q_KEY,JSON.stringify(q));}
+let CNT_PUMPING=false;
+function cntPump(){
+  if(CNT_PUMPING)return; const q=cntQueue(); if(!q.length)return;
+  CNT_PUMPING=true;
+  const item=q[0];
+  cntPost(item,90000).then(function(res){
+    if(!res||res.success!==true)throw new Error((res&&res.error)||'ส่งไม่สำเร็จ');
+    cntQueueSet(cntQueue().filter(function(x){return x.submitId!==item.submitId;}));
+    showToast('ส่งผลนับ '+item.wh+' โซน '+item.zone+' แล้ว',true);
+    CNT_PUMPING=false; cntLoadStatus(); setTimeout(cntPump,300);
+  }).catch(function(err){
+    CNT_PUMPING=false; cntRender();
+    setTimeout(cntPump,20000);
+  });
+}
+window.addEventListener('online',cntPump);
+document.addEventListener('visibilitychange',function(){if(!document.hidden)cntPump();});
+
+function cntInit(){
+  if(!CNT.session)CNT.session=cntDefaultSession();
+  cntRender(); cntLoadStatus(); cntPump();
+}
+function cntLoadStatus(){
+  cntPost({action:'cntStatus',session:CNT.session},30000).then(function(res){
+    if(!res||res.success!==true)throw new Error(res&&res.error);
+    CNT.statusOk=true; CNT.sessions=res.sessions||[]; CNT.subs=res.submissions||[]; cntRender();
+  }).catch(function(){CNT.statusOk=false;cntRender();});
+}
+function cntSetSession(v){
+  if(v==='__new'){const n=prompt('ตั้งชื่อรอบนับ',cntDefaultSession());if(!n){cntRender();return;}v=n.trim();}
+  CNT.session=v; lsSet(CNT_SESSION_KEY,v); CNT.subs=[]; CNT.results=null; cntRender(); cntLoadStatus();
+}
+function cntSetWh(w){CNT.wh=w;cntRender();}
+
+function cntRender(){
+  const el=document.getElementById('cntBody'); if(!el)return;
+  const ses=CNT.sessions.indexOf(CNT.session)>=0?CNT.sessions:[CNT.session].concat(CNT.sessions);
+  const q=cntQueue();
+  let h='<div class="cnt-card">'
+    +'<div class="cnt-row"><label>รอบนับ</label><select onchange="cntSetSession(this.value)">'
+    +ses.map(function(s){return'<option'+(s===CNT.session?' selected':'')+'>'+esc(s)+'</option>';}).join('')
+    +'<option value="__new">＋ เริ่มรอบนับใหม่…</option></select></div>'
+    +'<div class="cnt-row"><label>ผู้นับ</label><input id="cntCounter" value="'+esc(lsGet(USER_KEY,''))+'" placeholder="ชื่อผู้นับ" onchange="lsSet(USER_KEY,this.value.trim())"></div>'
+    +'<div class="cnt-hint">แตะโซนเพื่อนับ · ระบบไม่แสดงยอดก่อนนับ · หลายคนนับโซนเดียวกันได้ (ใช้เทียบกัน)</div>'
+    +(CNT.statusOk?'':'<div class="cnt-warn">⚠ ดึงสถานะการนับไม่ได้ (ยังไม่ได้ติดตั้งระบบตรวจนับฝั่งเซิร์ฟเวอร์ หรือไม่มีสัญญาณ) — นับต่อได้ ผลจะส่งเมื่อพร้อม</div>')
+    +(q.length?'<div class="cnt-warn">⏳ ผลนับรอส่ง '+q.length+' โซน: '+q.map(function(x){return esc(x.wh+' '+x.zone);}).join(', ')+' <button onclick="cntPump()">ส่งตอนนี้</button></div>':'')
+    +'</div>';
+  h+='<div class="cnt-whs">'+WH_LIST.map(function(w){return'<button class="'+(w===CNT.wh?'on':'')+'" onclick="cntSetWh(\''+w+'\')">'+whName(w)+'</button>';}).join('')+'</div>';
+  const zs=zidOf(CNT.wh).concat(['NC']), wn=whName(CNT.wh);
+  let done=0;
+  h+='<div class="cnt-grid">'+zs.map(function(z){
+    const by=CNT.subs.filter(function(s){return s.wh===wn&&s.zone===z;});
+    const pend=q.some(function(x){return x.wh===wn&&x.zone===z;});
+    const names=[]; by.forEach(function(s){if(names.indexOf(s.counter)<0)names.push(s.counter);});
+    if(names.length)done++;
+    const cls=pend?'pend':names.length>=2?'dbl':names.length?'ok':'';
+    const has=(STOCK[CNT.wh]&&STOCK[CNT.wh][z]||[]).some(function(r){return r.qty>0;});
+    return'<button class="cnt-z '+cls+'" onclick="cntOpen(\''+z+'\')"><b>'+(z==='NC'?'NC':z)+'</b>'
+      +'<small>'+(pend?'รอส่ง':names.length?esc(names.join(', ')):(has?'ยังไม่นับ':'ว่าง'))+'</small></button>';
+  }).join('')+'</div>';
+  h+='<div class="cnt-prog">นับแล้ว '+done+' / '+zs.length+' โซน ('+wn+')</div>';
+  h+='<button class="btn cnt-admin-btn" onclick="cntAdmin()">🔐 ผลตรวจนับ / ปรับยอด (Admin)</button>';
+  h+='<div id="cntAdminArea"></div>';
+  el.innerHTML=h;
+  if(CNT.results)cntRenderResults();
+}
+
+// ── แผ่นนับ 1 โซน ──
+function cntDraftKey(){return 'wms_cnt_draft|'+CNT.session+'|'+CNT.wh+'|'+CNT.zone;}
+function cntLayoutKey(z){return 'wms_cnt_layout|'+CNT.wh+'|'+z;}
+function cntOpen(z){
+  const who=(document.getElementById('cntCounter').value||'').trim();
+  if(!who){showToast('กรุณาใส่ชื่อผู้นับก่อน',false);document.getElementById('cntCounter').focus();return;}
+  lsSet(USER_KEY,who);
+  CNT.zone=z;
+  let draft=null; try{draft=JSON.parse(lsGet(cntDraftKey(),'null'));}catch(e){}
+  if(draft&&draft.items){CNT.items=draft.items;CNT.zoneNote=draft.zoneNote||'';}
+  else{
+    const lay=lsGet(cntLayoutKey(z),'st'), seen={};
+    CNT.items=[];CNT.zoneNote='';
+    (STOCK[CNT.wh]&&STOCK[CNT.wh][z]||[]).forEach(function(r){
+      if(!(r.qty>0))return;
+      const k=[r.sku,r.lot||'',r.furnace||''].join('|'); if(seen[k])return; seen[k]=1;
+      CNT.items.push({sku:r.sku,lot:r.lot||'',furnace:r.furnace||'',unit:r.unit||'ถุง',mode:'calc',layout:lay,cols:4,rows:'',extra:'',qty:'',unverified:false,none:false,note:''});
+    });
+    CNT.items.sort(function(a,b){return a.sku.localeCompare(b.sku)||a.lot.localeCompare(b.lot);});
+  }
+  document.getElementById('cntSheetTitle').textContent='นับ '+whName(CNT.wh)+' · โซน '+z;
+  cntRenderSheet();
+  document.getElementById('cntOverlay').classList.add('show');
+  document.getElementById('cntSheet').classList.add('show');
+}
+function cntClose(){document.getElementById('cntOverlay').classList.remove('show');document.getElementById('cntSheet').classList.remove('show');}
+function cntSaveDraft(){lsSet(cntDraftKey(),JSON.stringify({items:CNT.items,zoneNote:CNT.zoneNote||''}));}
+function cntPerRow(it){const c=Math.max(1,parseInt(it.cols,10)||4);return 3*c+(it.layout==='st'?c-1:0);}
+function cntQty(it){
+  if(it.none)return 0;
+  if(it.mode==='direct')return it.qty===''?null:Math.max(0,parseInt(it.qty,10)||0);
+  if(it.rows===''&&it.extra==='')return null;
+  return (parseInt(it.rows,10)||0)*cntPerRow(it)+(parseInt(it.extra,10)||0);
+}
+function cntMethod(it){
+  if(it.none)return 'ไม่พบ';
+  if(it.mode==='direct')return 'นับตรง';
+  return (parseInt(it.rows,10)||0)+' แถว × '+cntPerRow(it)+' ('+(it.layout==='st'?'3 ชั้น+คร่อม':'3 ชั้น')+', '+(parseInt(it.cols,10)||4)+' คอลัมน์) + '+(parseInt(it.extra,10)||0);
+}
+function cntSet(i,f,v){
+  const it=CNT.items[i]; it[f]=v;
+  if(f==='layout')lsSet(cntLayoutKey(CNT.zone),v);
+  if(f==='none'&&v){it.rows='';it.extra='';it.qty='';}
+  cntSaveDraft();
+  if(f==='mode'||f==='none'||f==='layout'||f==='cols')cntRenderSheet(); else cntUpdateTotal(i);
+}
+function cntUpdateTotal(i){
+  const it=CNT.items[i], q=cntQty(it), el=document.getElementById('cntTot'+i);
+  if(el)el.innerHTML=q===null?'<span class="cnt-need">ยังไม่กรอก</span>':(it.mode==='calc'&&!it.none?esc((parseInt(it.rows,10)||0)+'×'+cntPerRow(it)+' + '+(parseInt(it.extra,10)||0)+' = '):'')+'<b>'+q+'</b> '+esc(it.unit);
+  cntUpdateFoot();
+}
+function cntUpdateFoot(){
+  const el=document.getElementById('cntFoot'); if(!el)return;
+  const left=CNT.items.filter(function(it){return cntQty(it)===null;}).length;
+  el.textContent=left?('ยังไม่กรอก '+left+' รายการ'):('ครบ '+CNT.items.length+' รายการ พร้อมส่ง');
+}
+function cntRenderSheet(){
+  const el=document.getElementById('cntItems');
+  el.innerHTML=(CNT.items.length?'':'<div class="cnt-hint">ระบบไม่มีรายการในโซนนี้ ถ้าเจอของ กด "เพิ่มรายการที่เจอ"</div>')+CNT.items.map(function(it,i){
+    const st=it.layout==='st';
+    return'<div class="cnt-item'+(it.none?' none':'')+'">'
+      +'<div class="cnt-ih"><span class="tag">'+esc(it.sku)+'</span> <b class="cnt-lot">'+esc(it.lot||'(ไม่ระบุ Lot)')+'</b>'+(it.furnace?' <span class="sk-fur">🔥'+esc(it.furnace)+'</span>':'')
+      +(it.added?' <span class="cnt-new">เพิ่มเอง</span> <button class="cnt-x" onclick="cntDel('+i+')">✕</button>':'')+'</div>'
+      +(it.none?'':
+        '<div class="cnt-modes"><button class="'+(it.mode==='calc'?'on':'')+'" onclick="cntSet('+i+',\'mode\',\'calc\')">นับเป็นแถว</button><button class="'+(it.mode==='direct'?'on':'')+'" onclick="cntSet('+i+',\'mode\',\'direct\')">ใส่จำนวนตรง</button></div>'
+        +(it.mode==='calc'
+          ?'<div class="cnt-lay"><button class="'+(st?'on':'')+'" onclick="cntSet('+i+',\'layout\',\'st\')">3 ชั้น + คร่อม</button><button class="'+(!st?'on':'')+'" onclick="cntSet('+i+',\'layout\',\'3\')">3 ชั้น</button>'
+            +'<label>คอลัมน์ <input type="number" inputmode="numeric" min="1" value="'+esc(it.cols)+'" onchange="cntSet('+i+',\'cols\',this.value)"></label></div>'
+            +'<div class="cnt-calc"><label>แถวเต็ม<input type="number" inputmode="numeric" min="0" value="'+esc(it.rows)+'" oninput="cntSet('+i+',\'rows\',this.value)"></label>'
+            +'<span>× '+cntPerRow(it)+'</span><span>+</span><label>ถุงเศษ<input type="number" inputmode="numeric" min="0" value="'+esc(it.extra)+'" oninput="cntSet('+i+',\'extra\',this.value)"></label></div>'
+          :'<div class="cnt-calc"><label>จำนวน<input type="number" inputmode="numeric" min="0" value="'+esc(it.qty)+'" oninput="cntSet('+i+',\'qty\',this.value)"></label><span>'+esc(it.unit)+'</span></div>')
+        +'<label class="cnt-chk"><input type="checkbox" '+(it.unverified?'checked':'')+' onchange="cntSet('+i+',\'unverified\',this.checked)"> ตรวจ Lot ไม่ได้ (มองไม่เห็นป้าย)</label>')
+      +'<div class="cnt-foot"><label class="cnt-chk"><input type="checkbox" '+(it.none?'checked':'')+' onchange="cntSet('+i+',\'none\',this.checked)"> ไม่พบในโซน</label><span id="cntTot'+i+'"></span></div>'
+    +'</div>';
+  }).join('')
+  +'<div class="cnt-add"><b>＋ เพิ่มรายการที่เจอแต่ไม่อยู่ในรายการ</b>'
+    +'<div class="grid2"><select id="cntAddSku">'+(PRODUCT_OPTS_HTML||'<option value="">-- รหัส --</option>')+'</select><input id="cntAddLot" placeholder="Lot เช่น 2612WHITE"></div>'
+    +'<div class="grid2"><input id="cntAddFur" placeholder="เตา เช่น F#2 (ถ้ามี)"><button class="btn" onclick="cntAdd()">เพิ่ม</button></div></div>'
+  +'<div class="fg"><label>หมายเหตุโซน</label><input id="cntZoneNote" value="'+esc(CNT.zoneNote||'')+'" oninput="CNT.zoneNote=this.value;cntSaveDraft()" placeholder="เช่น ถุงขาด 1 ใบ, ป้ายหลุด"></div>';
+  CNT.items.forEach(function(it,i){cntUpdateTotal(i);});
+  cntUpdateFoot();
+}
+function cntAdd(){
+  const sku=document.getElementById('cntAddSku').value;
+  if(!sku){showToast('เลือกรหัสสินค้าก่อน',false);return;}
+  CNT.items.push({sku:sku,lot:(document.getElementById('cntAddLot').value||'').trim(),furnace:(document.getElementById('cntAddFur').value||'').trim(),
+    unit:'ถุง',mode:'calc',layout:lsGet(cntLayoutKey(CNT.zone),'st'),cols:4,rows:'',extra:'',qty:'',unverified:false,none:false,note:'',added:true});
+  cntSaveDraft(); cntRenderSheet();
+}
+function cntDel(i){CNT.items.splice(i,1);cntSaveDraft();cntRenderSheet();}
+function cntSubmit(){
+  const left=CNT.items.filter(function(it){return cntQty(it)===null;});
+  if(left.length){showToast('ยังไม่กรอก '+left.length+' รายการ (ถ้าไม่มีของ ให้ติ๊ก "ไม่พบในโซน")',false);return;}
+  const who=lsGet(USER_KEY,'');
+  const payload={action:'cntSave',submitId:'CNT-'+Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,6),
+    session:CNT.session,counter:who,wh:whName(CNT.wh),zone:CNT.zone,zoneNote:(CNT.zoneNote||'').trim(),
+    items:CNT.items.filter(function(it){return !(it.none&&it.added);}).map(function(it){
+      return{sku:it.sku,lot:it.lot,furnace:it.furnace,unit:it.unit,qty:cntQty(it),method:cntMethod(it),unverified:!!it.unverified};
+    })};
+  const q=cntQueue(); q.push(payload); cntQueueSet(q);
+  try{localStorage.removeItem(cntDraftKey());}catch(e){}
+  cntClose(); cntRender(); cntPump();
+  showToast('บันทึกผลนับโซน '+CNT.zone+' แล้ว — กำลังส่ง',true);
+}
+
+// ── Admin: ผลตรวจนับ / ปรับยอด ──
+function cntAdmin(){
+  if(!CNT.adminPin){const p=prompt('รหัส Admin');if(!p)return;CNT.adminPin=p;}
+  const area=document.getElementById('cntAdminArea'); area.innerHTML='<div class="no-data">⏳ กำลังโหลดผลตรวจนับ...</div>';
+  cntPost({action:'cntResults',session:CNT.session,pin:CNT.adminPin},60000).then(function(res){
+    if(!res||res.success!==true){CNT.adminPin='';try{sessionStorage.removeItem('wms_cnt_admin');}catch(e){}throw new Error((res&&res.error)||'โหลดไม่ได้');}
+    try{sessionStorage.setItem('wms_cnt_admin',CNT.adminPin);}catch(e){}
+    CNT.results=cntGroup(res.rows||[]); CNT.resWh=CNT.resWh||whName(CNT.wh); cntRenderResults();
+  }).catch(function(err){area.innerHTML='<div class="cnt-warn">❌ '+esc(err.message||String(err))+'</div>';});
+}
+// รวมผลตามโซน+รายการ: ล่าสุดของแต่ละคนนับ
+function cntGroup(rows){
+  const latest={};          // wh|zone|counter -> submitId ล่าสุด
+  rows.forEach(function(r){const k=r.wh+'|'+r.zone+'|'+r.counter;if(!latest[k]||r.time>latest[k].time)latest[k]={id:r.submitId,time:r.time};});
+  const g={};
+  rows.forEach(function(r){
+    if(latest[r.wh+'|'+r.zone+'|'+r.counter].id!==r.submitId)return;
+    if(r.sku==='(โซนว่าง)')return;
+    const zk=r.wh+'|'+r.zone;
+    const z=g[zk]=g[zk]||{wh:r.wh,zone:r.zone,counters:[],items:{},notes:[]};
+    if(z.counters.indexOf(r.counter)<0)z.counters.push(r.counter);
+    z.times=z.times||{}; z.times[r.counter]=r.time;
+    if(r.sku==='(หมายเหตุโซน)'){z.notes.push(r.counter+': '+r.note);return;}
+    const ik=[r.sku,r.lot,r.furnace].join('|').toUpperCase();
+    const it=z.items[ik]=z.items[ik]||{sku:r.sku,lot:r.lot,furnace:r.furnace,unit:r.unit,by:{},sys:{},method:{},unv:false,status:'',info:''};
+    it.by[r.counter]=r.counted; it.sys[r.counter]=r.system; it.method[r.counter]=r.method;
+    if(r.unverified)it.unv=true; if(r.status){it.status=r.status;it.info=r.adjustInfo;}
+  });
+  Object.values(g).forEach(function(z){z.counters.forEach(function(c){Object.values(z.items).forEach(function(it){
+    if(!(c in it.by)){it.by[c]=0;it.sys[c]=it.sys[Object.keys(it.sys)[0]]||0;it.method[c]='ไม่ได้นับรายการนี้';}
+  });});});
+  return g;
+}
+function cntRenderResults(){
+  const area=document.getElementById('cntAdminArea'); if(!area||!CNT.results)return;
+  const zones=Object.values(CNT.results).filter(function(z){return z.wh===CNT.resWh;})
+    .sort(function(a,b){return a.zone==='NC'?1:b.zone==='NC'?-1:a.zone.localeCompare(b.zone);});
+  let nOk=0,nBad=0,nDis=0;
+  let h='<div class="cnt-card"><div class="cnt-rh">ผลตรวจนับ · '+esc(CNT.session)+'</div>'
+    +'<div class="cnt-whs">'+WH_LIST.map(function(w){const n=whName(w);return'<button class="'+(n===CNT.resWh?'on':'')+'" onclick="CNT.resWh=\''+n+'\';cntRenderResults()">'+n+'</button>';}).join('')+'</div>';
+  let body='';
+  zones.forEach(function(z){
+    body+='<div class="cnt-rz"><div class="cnt-rzh">โซน '+esc(z.zone)+' <small>ผู้นับ: '+esc(z.counters.join(', '))+'</small></div>'
+      +(z.notes.length?'<div class="cnt-hint">📝 '+esc(z.notes.join(' | '))+'</div>':'')
+      +'<table class="cnt-t"><thead><tr><th class="l">รายการ</th><th>ระบบ</th>'+z.counters.map(function(c){return'<th>'+esc(c)+'</th>';}).join('')+'<th>ใช้ยอด</th><th></th></tr></thead><tbody>';
+    Object.values(z.items).sort(function(a,b){return a.sku.localeCompare(b.sku)||a.lot.localeCompare(b.lot);}).forEach(function(it){
+      const vals=z.counters.map(function(c){return it.by[c];});
+      const agree=vals.every(function(v){return v===vals[0];});
+      const sys=it.sys[z.counters[z.counters.length-1]];
+      const ok=agree&&vals[0]===sys;
+      if(ok)nOk++;else nBad++; if(!agree)nDis++;
+      const rid='r'+btoa(unescape(encodeURIComponent(z.wh+'|'+z.zone+'|'+it.sku+'|'+it.lot+'|'+it.furnace))).replace(/[^a-zA-Z0-9]/g,'');
+      it._rid=rid;
+      body+='<tr class="'+(it.status?'done':ok?'ok':'bad')+'"><td class="l"><b>'+esc(it.sku)+'</b> '+esc(it.lot||'-')+(it.furnace?' 🔥'+esc(it.furnace):'')+(it.unv?' <span class="cnt-new">ตรวจ Lot ไม่ได้</span>':'')+'</td>'
+        +'<td>'+sys+'</td>'
+        +z.counters.map(function(c){return'<td title="'+esc(it.method[c]||'')+'" class="'+(it.by[c]===sys?'':'diff')+'">'+it.by[c]+'</td>';}).join('');
+      if(it.status){body+='<td colspan="2" class="cnt-done">✓ '+esc(it.info||it.status)+'</td></tr>';return;}
+      if(ok){body+='<td colspan="2">ตรง</td></tr>';return;}
+      const opts=[];vals.forEach(function(v){if(opts.indexOf(v)<0)opts.push(v);});
+      body+='<td><select id="'+rid+'s">'+opts.map(function(v){return'<option value="'+v+'">'+v+'</option>';}).join('')+(agree?'':'<option value="" selected>เลือก…</option>')+'</select></td>'
+        +'<td><input type="checkbox" id="'+rid+'c" '+(agree?'checked':'')+'></td></tr>';
+    });
+    body+='</tbody></table></div>';
+  });
+  const total=zidOf(WH_LIST.filter(function(w){return whName(w)===CNT.resWh;})[0]||'78').length+1;
+  h+='<div class="cnt-sum">นับแล้ว '+zones.length+'/'+total+' โซน · ตรง '+nOk+' · ไม่ตรง '+nBad+(nDis?' · <b>คนนับได้ไม่เท่ากัน '+nDis+'</b> (ควรนับซ้ำก่อนเลือกยอด)':'')+'</div>'
+    +(zones.length?body:'<div class="no-data">ยังไม่มีผลนับในคลังนี้</div>')
+    +'<div class="cnt-acts"><input id="cntAdminName" placeholder="ชื่อผู้อนุมัติ" value="'+esc(lsGet('wms_cnt_admin_name',''))+'">'
+    +'<button class="btn btn-in" onclick="cntApply()">✔ ปรับยอดรายการที่ติ๊ก</button>'
+    +'<button class="btn" onclick="cntCsv()">⬇ CSV</button></div>'
+    +'<div class="cnt-acts"><button class="btn" style="background:#1e3a5f;color:#fff;border-color:#1e3a5f" onclick="cntPrint(false)">🖨 พิมพ์รายงาน ('+esc(CNT.resWh)+')</button>'
+    +'<button class="btn" onclick="cntPrint(true)">🖨 พิมพ์ทุกคลัง</button></div>'
+    +'<div class="cnt-hint">ปรับยอด = สร้างรายการรับ/เบิก "ปรับยอดตรวจนับ" เท่ากับผลต่างจากยอดระบบ ณ เวลาที่นับ (รายการรับ/เบิกหลังเวลานับไม่ถูกนับซ้ำ)</div></div>';
+  area.innerHTML=h;
+}
+function cntApply(){
+  const admin=(document.getElementById('cntAdminName').value||'').trim();
+  if(!admin){showToast('ใส่ชื่อผู้อนุมัติก่อน',false);return;}
+  lsSet('wms_cnt_admin_name',admin);
+  const adj=[];
+  try{
+  Object.values(CNT.results).filter(function(z){return z.wh===CNT.resWh;}).forEach(function(z){
+    Object.values(z.items).forEach(function(it){
+      if(it.status||!it._rid)return;
+      const c=document.getElementById(it._rid+'c'), s=document.getElementById(it._rid+'s');
+      if(!c||!c.checked)return;
+      if(!s||s.value===''){throw new Error('เลือกยอดที่จะใช้ของ '+it.sku+' '+it.lot+' โซน '+z.zone);}
+      const chosen=parseInt(s.value,10);
+      const who=z.counters.filter(function(cn){return it.by[cn]===chosen;})[0]||z.counters[0];
+      const sys=it.sys[who]||0;
+      adj.push({wh:z.wh,zone:z.zone,sku:it.sku,lot:it.lot,furnace:it.furnace,unit:it.unit,chosen:chosen,system:sys,delta:chosen-sys});
+    });
+  });
+  }catch(e){showToast(e.message,false);return;}
+  if(!adj.length){showToast('ยังไม่ได้ติ๊กรายการ',false);return;}
+  const txt=adj.map(function(a){return a.zone+' '+a.sku+' '+(a.lot||'')+': '+a.system+' → '+a.chosen+' ('+(a.delta>0?'+':'')+a.delta+')';}).join('\n');
+  if(!confirm('ยืนยันปรับยอด '+adj.length+' รายการ\n\n'+txt))return;
+  document.getElementById('cntAdminArea').insertAdjacentHTML('afterbegin','<div class="no-data">⏳ กำลังปรับยอด...</div>');
+  cntPost({action:'cntAdjust',session:CNT.session,pin:CNT.adminPin,admin:admin,adjustments:adj},120000).then(function(res){
+    const bad=(res&&res.results||[]).filter(function(r){return !r.success;});
+    showToast(bad.length?('ปรับไม่สำเร็จ '+bad.length+' รายการ: '+(bad[0].error||'')):'ปรับยอดแล้ว '+adj.length+' รายการ',!bad.length);
+    cntAdmin(); if(typeof loadStockFromSheet==='function')try{loadStockFromSheet();}catch(e){}
+  }).catch(function(err){showToast('❌ '+(err.message||err)+' — เปิดผลใหม่เพื่อตรวจว่าปรับแล้วหรือยัง',false);cntAdmin();});
+}
+
+// ── รายงานตรวจนับสำหรับพิมพ์เก็บเป็นหลักฐาน ──
+function cntPrint(all){
+  if(!CNT.results)return;
+  const order=WH_LIST.map(whName);
+  const zones=Object.values(CNT.results).filter(function(z){return all||z.wh===CNT.resWh;})
+    .sort(function(a,b){return order.indexOf(a.wh)-order.indexOf(b.wh)||(a.zone==='NC'?1:b.zone==='NC'?-1:a.zone.localeCompare(b.zone));});
+  if(!zones.length){showToast('ยังไม่มีผลนับให้พิมพ์',false);return;}
+  const fmtT=function(t){if(!t)return'-';const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()+543).slice(-2)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
+  const counters={};let nItems=0,nOk=0,nAdj=0,nWait=0,sumSys=0,sumUsed=0;
+  let body='';
+  let curWh='';
+  zones.forEach(function(z){
+    z.counters.forEach(function(c){counters[c]=1;});
+    if(z.wh!==curWh){curWh=z.wh;body+='<h2>'+esc(z.wh)+'</h2>';}
+    body+='<div class="z"><div class="zh">โซน '+esc(z.zone)+'<span>ผู้นับ: '+z.counters.map(function(c){return esc(c)+' ('+fmtT(z.times&&z.times[c])+')';}).join(', ')+'</span></div>'
+      +(z.notes.length?'<div class="nt">หมายเหตุ: '+esc(z.notes.join(' | '))+'</div>':'')
+      +'<table><thead><tr><th class="l">รหัส</th><th class="l">Lot</th><th>เตา</th><th>ยอดระบบ</th>'
+      +z.counters.map(function(c){return'<th>นับ: '+esc(c)+'</th>';}).join('')
+      +'<th>ผลต่าง</th><th class="l">ผลการพิจารณา</th><th class="l">วิธีนับ</th></tr></thead><tbody>';
+    let zs=0,zu=0;
+    Object.values(z.items).sort(function(a,b){return a.sku.localeCompare(b.sku)||a.lot.localeCompare(b.lot);}).forEach(function(it){
+      const last=z.counters[z.counters.length-1], sys=it.sys[last]||0;
+      const vals=z.counters.map(function(c){return it.by[c];});
+      const agree=vals.every(function(v){return v===vals[0];});
+      const ok=agree&&vals[0]===sys;
+      let res,used=null;
+      const m=String(it.info||'').match(/ปรับ ([+-]?\d+)/);
+      if(it.status){used=m?sys+parseInt(m[1],10):sys;res=it.info||it.status;if(m)nAdj++;else nOk++;}
+      else if(ok){used=sys;res='ตรงกับระบบ';nOk++;}
+      else{res='รอพิจารณา'+(agree?'':' (ผู้นับได้ไม่เท่ากัน)');nWait++;}
+      nItems++; zs+=sys; if(used!==null)zu+=used;
+      const diff=used===null?(agree?vals[0]-sys:null):used-sys;
+      body+='<tr class="'+(res==='ตรงกับระบบ'?'':(it.status?'adj':'wait'))+'"><td class="l">'+esc(it.sku)+'</td><td class="l mono">'+esc(it.lot||'-')+(it.unv?' *':'')+'</td><td>'+esc(it.furnace||'')+'</td>'
+        +'<td>'+sys+'</td>'+z.counters.map(function(c){return'<td>'+it.by[c]+'</td>';}).join('')
+        +'<td>'+(diff===null?'?':(diff>0?'+':'')+diff)+'</td><td class="l">'+esc(res)+'</td><td class="l sm">'+esc(z.counters.map(function(c){return it.method[c]||'';}).filter(Boolean)[0]||'')+'</td></tr>';
+    });
+    sumSys+=zs; sumUsed+=zu;
+    body+='</tbody></table></div>';
+  });
+  const now=new Date();
+  const html='<!doctype html><html lang="th"><head><meta charset="utf-8"><title>รายงานตรวจนับ '+esc(CNT.session)+'</title>'
+   +'<style>@page{size:A4 landscape;margin:10mm}body{font-family:Tahoma,"Sarabun",sans-serif;font-size:11.5px;color:#111;margin:0;padding:12px}'
+   +'h1{font-size:18px;margin:0}h2{font-size:15px;margin:14px 0 4px;border-bottom:2px solid #1e3a5f;color:#1e3a5f}'
+   +'.meta{display:flex;justify-content:space-between;flex-wrap:wrap;gap:6px;margin:4px 0 8px;font-size:12px}'
+   +'.sum{display:flex;gap:16px;flex-wrap:wrap;border:1px solid #999;padding:6px 10px;margin-bottom:6px;font-size:12px}.sum b{font-size:14px}'
+   +'.z{break-inside:avoid;margin-bottom:8px}.zh{font-weight:700;font-size:13px;margin:6px 0 2px}.zh span{font-weight:400;font-size:11px;margin-left:10px;color:#444}'
+   +'.nt{font-size:11px;color:#444;margin-bottom:2px}table{width:100%;border-collapse:collapse}th,td{border:1px solid #888;padding:3px 5px;text-align:center}'
+   +'th{background:#e5e7eb}.l{text-align:left}.mono{font-family:Consolas,monospace}.sm{font-size:10px;color:#444}tr.adj td{background:#fff7ed}tr.wait td{background:#fee2e2}'
+   +'.sign{display:flex;justify-content:space-around;margin-top:28px;break-inside:avoid}.sign>div{text-align:center;width:28%}.sign .ln{border-bottom:1px dotted #000;height:34px;margin-bottom:4px}'
+   +'.note{font-size:10.5px;color:#444;margin-top:6px}.noprint{margin-bottom:10px}@media print{.noprint{display:none}*{-webkit-print-color-adjust:exact;print-color-adjust:exact}}'
+   +'.noprint button{font-size:16px;padding:8px 18px;margin-right:6px}</style></head><body>'
+   +'<div class="noprint"><button onclick="print()">🖨 พิมพ์ / บันทึกเป็น PDF</button><button onclick="close()">ปิด</button></div>'
+   +'<h1>รายงานผลการตรวจนับสต็อกคลังสินค้า — ESL&amp;TSC</h1>'
+   +'<div class="meta"><span>รอบนับ: <b>'+esc(CNT.session)+'</b></span><span>ขอบเขต: <b>'+(all?'ทุกคลัง':esc(CNT.resWh))+'</b> ('+zones.length+' โซน)</span>'
+   +'<span>ผู้ตรวจนับ: '+esc(Object.keys(counters).join(', '))+'</span><span>พิมพ์เมื่อ: '+fmtT(now.getTime())+'</span></div>'
+   +'<div class="sum"><span>รายการทั้งหมด <b>'+nItems+'</b></span><span>ตรงกับระบบ <b>'+nOk+'</b></span><span>ปรับยอดแล้ว <b>'+nAdj+'</b></span><span>รอพิจารณา <b>'+nWait+'</b></span>'
+   +'<span>ยอดระบบรวม <b>'+sumSys.toLocaleString()+'</b></span></div>'
+   +body
+   +'<div class="note">ยอดระบบ = ยอดในโปรแกรม WMS ณ เวลาที่ส่งผลนับของโซนนั้น · ผลต่าง = ยอดที่ใช้ − ยอดระบบ · * = ตรวจ Lot ไม่ได้ (มองไม่เห็นป้าย) · แถวสีส้ม = ปรับยอดแล้ว · แถวสีแดง = ยังไม่ได้พิจารณา</div>'
+   +'<div class="sign"><div><div class="ln"></div>ผู้ตรวจนับ<br>วันที่ ........../........../..........</div><div><div class="ln"></div>ผู้ตรวจสอบ<br>วันที่ ........../........../..........</div><div><div class="ln"></div>ผู้อนุมัติ (หัวหน้าคลังสินค้า)<br>วันที่ ........../........../..........</div></div>'
+   +'</body></html>';
+  const w=window.open('','_blank');
+  if(!w){showToast('เบราว์เซอร์บล็อกหน้าต่างใหม่ — อนุญาตป๊อปอัปแล้วลองอีกครั้ง',false);return;}
+  w.document.open();w.document.write(html);w.document.close();
+  setTimeout(function(){try{w.focus();w.print();}catch(e){}},500);
+}
+function cntCsv(){
+  const rows=[['รอบนับ','คลัง','โซน','รหัส','Lot','เตา','หน่วย','ยอดระบบ','ผู้นับ','นับได้','ผลต่าง','วิธีนับ','ตรวจ Lot ไม่ได้','สถานะ']];
+  Object.values(CNT.results).forEach(function(z){Object.values(z.items).forEach(function(it){z.counters.forEach(function(c){
+    const sys=it.sys[c]||0;
+    rows.push([CNT.session,z.wh,z.zone,it.sku,it.lot,it.furnace,it.unit,sys,c,it.by[c],it.by[c]-sys,it.method[c]||'',it.unv?'Y':'',it.info||it.status||'']);
+  });});});
+  const csv='﻿'+rows.map(function(r){return r.map(function(v){v=String(v==null?'':v);return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v;}).join(',');}).join('\n');
+  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='ผลตรวจนับ_'+CNT.session.replace(/[\/\s]/g,'-')+'.csv';a.click();
+}
 
 // ── Stock Export helpers ──
 function initSkuFilter(){
