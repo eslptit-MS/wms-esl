@@ -345,8 +345,12 @@ html, body { height: 100%; overflow: hidden; background: var(--bg); color: var(-
 .cnt-whs{display:flex;gap:6px;margin:0 0 10px}
 .cnt-whs button{flex:1;padding:10px;border:1.5px solid var(--border2);background:var(--bg2);border-radius:10px;font-family:var(--font);font-size:15px;font-weight:700;color:var(--text2)}
 .cnt-whs button.on{background:var(--accent);border-color:var(--accent);color:#fff}
-.cnt-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(74px,1fr));gap:7px}
-.cnt-z{border:1.5px solid var(--border2);background:var(--bg2);border-radius:11px;padding:10px 4px;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:68px}
+.cnt-map{background:var(--bg3);border:1.5px solid var(--border);border-radius:14px;padding:8px}
+.cnt-mrow{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-bottom:6px}
+.cnt-rest{border-top:1px dashed var(--border2);padding-top:8px;margin-top:4px}
+.cnt-road{height:26px;margin:2px 0 8px;border-radius:6px;background:repeating-linear-gradient(90deg,#94a3b8 0 14px,transparent 14px 26px) center/100% 2px no-repeat,#e2e8f0;display:flex;align-items:center;justify-content:center}
+.cnt-road span{font-size:10.5px;color:#475569;background:#e2e8f0;padding:0 8px;font-weight:600}
+.cnt-z{border:1.5px solid var(--border2);background:var(--bg2);border-radius:10px;padding:8px 2px;min-width:0;font-family:var(--font);display:flex;flex-direction:column;align-items:center;gap:2px;min-height:68px}
 .cnt-z b{font-size:20px;font-family:var(--mono)}
 .cnt-z small{font-size:10.5px;color:var(--text3);line-height:1.2;text-align:center;word-break:break-word}
 .cnt-z.ok{background:#dcfce7;border-color:#22c55e}.cnt-z.ok small{color:#166534}
@@ -3119,6 +3123,12 @@ function cntPump(){
 window.addEventListener('online',cntPump);
 document.addEventListener('visibilitychange',function(){if(!document.hidden)cntPump();});
 
+// ลำดับโซนตามผังจริง (บนลงล่าง ซ้ายไปขวา)
+function cntZoneRank(whNameOrCode,z){
+  const six=whNameOrCode==='6'||whNameOrCode==='คลัง 6';
+  const ord=six?'FGHIJABCDE':'PQRSTKLMNOFGHIJABCDE';
+  const i=ord.indexOf(z); return z==='NC'?99:(i<0?50:i);
+}
 function cntInit(){
   if(!CNT.session)CNT.session=cntDefaultSession();
   cntRender(); cntLoadStatus(); cntPump();
@@ -3151,7 +3161,7 @@ function cntRender(){
   h+='<div class="cnt-whs">'+WH_LIST.map(function(w){return'<button class="'+(w===CNT.wh?'on':'')+'" onclick="cntSetWh(\''+w+'\')">'+whName(w)+'</button>';}).join('')+'</div>';
   const zs=zidOf(CNT.wh).concat(['NC']), wn=whName(CNT.wh);
   let done=0;
-  h+='<div class="cnt-grid">'+zs.map(function(z){
+  const tile=function(z){
     const by=CNT.subs.filter(function(s){return s.wh===wn&&s.zone===z;});
     const pend=q.some(function(x){return x.wh===wn&&x.zone===z;});
     const names=[]; by.forEach(function(s){if(names.indexOf(s.counter)<0)names.push(s.counter);});
@@ -3160,7 +3170,19 @@ function cntRender(){
     const has=(STOCK[CNT.wh]&&STOCK[CNT.wh][z]||[]).some(function(r){return r.qty>0;});
     return'<button class="cnt-z '+cls+'" onclick="cntOpen(\''+z+'\')"><b>'+(z==='NC'?'NC':z)+'</b>'
       +'<small>'+(pend?'รอส่ง':names.length?esc(names.join(', ')):(has?'ยังไม่นับ':'ว่าง'))+'</small></button>';
-  }).join('')+'</div>';
+  };
+  // เรียงตามผังจริงของคลัง (บนลงล่าง) มีทางรถวิ่งคั่น
+  const LAYOUT=CNT.wh==='6'?[['F','G','H','I','J'],'road',['A','B','C','D','E']]
+    :[['P','Q','R','S','T'],'road',['K','L','M','N','O'],['F','G','H','I','J'],'road',['A','B','C','D','E']];
+  const have={}; zs.forEach(function(z){have[z]=1;});
+  const placed={};
+  h+='<div class="cnt-map">'+LAYOUT.map(function(row){
+    if(row==='road')return'<div class="cnt-road"><span>ทางรถวิ่ง</span></div>';
+    return'<div class="cnt-mrow">'+row.map(function(z){if(!have[z])return'<div></div>';placed[z]=1;return tile(z);}).join('')+'</div>';
+  }).join('');
+  const rest=zs.filter(function(z){return !placed[z];});
+  if(rest.length)h+='<div class="cnt-mrow cnt-rest">'+rest.map(tile).join('')+'</div>';
+  h+='</div>';
   h+='<div class="cnt-prog">นับแล้ว '+done+' / '+zs.length+' โซน ('+wn+')</div>';
   h+='<button class="btn cnt-admin-btn" onclick="cntAdmin()">🔐 ผลตรวจนับ / ปรับยอด (Admin)</button>';
   h+='<div id="cntAdminArea"></div>';
@@ -3309,7 +3331,7 @@ function cntGroup(rows){
 function cntRenderResults(){
   const area=document.getElementById('cntAdminArea'); if(!area||!CNT.results)return;
   const zones=Object.values(CNT.results).filter(function(z){return z.wh===CNT.resWh;})
-    .sort(function(a,b){return a.zone==='NC'?1:b.zone==='NC'?-1:a.zone.localeCompare(b.zone);});
+    .sort(function(a,b){return cntZoneRank(a.wh,a.zone)-cntZoneRank(b.wh,b.zone);});
   let nOk=0,nBad=0,nDis=0;
   let h='<div class="cnt-card"><div class="cnt-rh">ผลตรวจนับ · '+esc(CNT.session)+'</div>'
     +'<div class="cnt-whs">'+WH_LIST.map(function(w){const n=whName(w);return'<button class="'+(n===CNT.resWh?'on':'')+'" onclick="CNT.resWh=\''+n+'\';cntRenderResults()">'+n+'</button>';}).join('')+'</div>';
@@ -3383,7 +3405,7 @@ function cntPrint(all){
   if(!CNT.results)return;
   const order=WH_LIST.map(whName);
   const zones=Object.values(CNT.results).filter(function(z){return all||z.wh===CNT.resWh;})
-    .sort(function(a,b){return order.indexOf(a.wh)-order.indexOf(b.wh)||(a.zone==='NC'?1:b.zone==='NC'?-1:a.zone.localeCompare(b.zone));});
+    .sort(function(a,b){return order.indexOf(a.wh)-order.indexOf(b.wh)||(cntZoneRank(a.wh,a.zone)-cntZoneRank(b.wh,b.zone));});
   if(!zones.length){showToast('ยังไม่มีผลนับให้พิมพ์',false);return;}
   const fmtT=function(t){if(!t)return'-';const d=new Date(t);return d.getDate()+'/'+(d.getMonth()+1)+'/'+String(d.getFullYear()+543).slice(-2)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0');};
   const counters={};let nItems=0,nOk=0,nAdj=0,nWait=0,sumSys=0,sumUsed=0;
